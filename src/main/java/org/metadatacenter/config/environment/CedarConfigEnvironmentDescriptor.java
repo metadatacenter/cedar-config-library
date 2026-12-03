@@ -315,7 +315,7 @@ public class CedarConfigEnvironmentDescriptor {
     // where that server is were simply absent from the containerized resource server, and the freeze
     // walk had nothing to ask: it pinned every constraint to null instead of failing, which a
     // published artifact then carries silently. Declaring them makes the absence fatal at startup
-    // and visible to ops/check_docker_env.py, which asks this descriptor what each server needs.
+    // and visible to ops/checks/check_docker_env.py, which asks this descriptor what each server needs.
     cedarHttpPortTerminology.add(SystemComponent.SERVER_RESOURCE);
     // The artifact server asks the terminology server whether each controlled-term value of a write
     // is permitted by its field, and asks the bridge about each external-authority identifier.
