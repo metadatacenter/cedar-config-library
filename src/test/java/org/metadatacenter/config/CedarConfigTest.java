@@ -517,10 +517,23 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
     Map<String, Object> settings = searchSettingsMappingsConfig.getSettings();
     Map<String, Object> index = (Map<String, Object>) settings.get("index");
     Map<String, Object> analysis = (Map<String, Object>) index.get("analysis");
-    Map<String, Object> tokenizer = (Map<String, Object>) analysis.get("tokenizer");
-    Map<String, Object> ngram_tokenizer = (Map<String, Object>) tokenizer.get("cedar_ngram_tokenizer");
+    assertNotNull(((Map<String, Object>) analysis.get("normalizer")).get("cedar_search_normalizer"));
+  }
 
-assertEquals("ngram", ngram_tokenizer.get("type"));
+  /**
+   * Search reads the summary only through summaryText.raw. Analyzing the parent property as well
+   * multiplied the cost of writing a field with a long description many times over, for terms no
+   * query read, so the parent is kept in the source and left out of the index.
+   */
+  @Test
+  public void summaryTextIsSearchedOnlyThroughItsRawSubfield() throws Exception {
+    Map<String, Object> properties = (Map<String, Object>) getCedarConfig()
+        .getSearchSettingsMappingsConfig().getMappings().getDoc().get("properties");
+    Map<String, Object> summary = (Map<String, Object>) properties.get("summaryText");
+    assertEquals(Boolean.FALSE, summary.get("index"));
+    Map<String, Object> raw = (Map<String, Object>) ((Map<String, Object>) summary.get("fields")).get("raw");
+    assertEquals("text", raw.get("type"));
+    assertEquals("standard", raw.get("analyzer"));
   }
 
   /**
