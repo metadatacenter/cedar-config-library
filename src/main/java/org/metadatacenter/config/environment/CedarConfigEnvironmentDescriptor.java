@@ -429,7 +429,8 @@ public class CedarConfigEnvironmentDescriptor {
         CedarEnvironmentVariable.CEDAR_LOG_PRUNE_RETENTION_DAYS,
         CedarEnvironmentVariable.CEDAR_LOG_PRUNE_BATCH,
         CedarEnvironmentVariable.CEDAR_LOG_PRUNE_PAUSE_MS,
-        CedarEnvironmentVariable.CEDAR_LOG_PRUNE_IDLE_MS}) {
+        CedarEnvironmentVariable.CEDAR_LOG_PRUNE_IDLE_MS,
+        CedarEnvironmentVariable.CEDAR_LOG_QUEUE_MAX_DEAD_LETTER}) {
       variableToComponent.get(logVariable).add(SystemComponent.SERVER_WORKER);
     }
 
@@ -437,6 +438,10 @@ public class CedarConfigEnvironmentDescriptor {
     // which every service has, rather than by the worker's jobs. A host that sets it for the worker
     // alone would still log the excluded queries from the other fourteen.
     variableToComponent.get(CedarEnvironmentVariable.CEDAR_LOG_CYPHER_EXCLUDED_METHODS)
+        .addAll(allMicroservices);
+
+    // The pending ceiling acts where a message is enqueued too, so every service reads it.
+    variableToComponent.get(CedarEnvironmentVariable.CEDAR_LOG_QUEUE_MAX_PENDING)
         .addAll(allMicroservices);
 
     // Every service resolves the API key on its own request path and so keeps its own cache of the

@@ -96,6 +96,15 @@ public enum CedarEnvironmentVariable {
   // every Cypher message, or "none" for no exclusions.
   CEDAR_LOG_CYPHER_EXCLUDED_METHODS("CEDAR_LOG_CYPHER_EXCLUDED_METHODS", CedarEnvironmentVariableOptional.YES),
 
+  // How many messages the application log queue, and its dead-letter queue, may hold before new ones
+  // are shed and counted. The pending ceiling is read by AppLoggerQueueService on the enqueue path of
+  // every service, the dead-letter ceiling by the worker alone. Optional, with defaults in that
+  // class, for the reason the filter above is.
+  CEDAR_LOG_QUEUE_MAX_PENDING("CEDAR_LOG_QUEUE_MAX_PENDING", CedarEnvironmentVariableType.NUMERIC,
+      CedarEnvironmentVariableOptional.YES),
+  CEDAR_LOG_QUEUE_MAX_DEAD_LETTER("CEDAR_LOG_QUEUE_MAX_DEAD_LETTER", CedarEnvironmentVariableType.NUMERIC,
+      CedarEnvironmentVariableOptional.YES),
+
   // How long a service may reuse the user record an API key resolved to, read by ApiKeyLookupCache
   // in every service. Optional and short-defaulted for the same reason as the variables above, and
   // 0 disables the cache: an authentication cache has to be switchable off without a rebuild.
