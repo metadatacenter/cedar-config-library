@@ -1,12 +1,10 @@
 package org.metadatacenter.config;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import io.dropwizard.configuration.ConfigurationException;
 import io.dropwizard.configuration.ConfigurationSourceProvider;
 import io.dropwizard.configuration.SubstitutingSourceProvider;
 import io.dropwizard.configuration.UndefinedEnvironmentVariableException;
 import io.dropwizard.configuration.YamlConfigurationFactory;
-import io.dropwizard.jackson.Jackson;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -537,40 +535,105 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
   }
 
   /**
-   * Dropwizard's mapper ignores a key that binds to no property, so a misspelt or retired key in
-   * cedar-main.yml would load without complaint and configure nothing. Reading the file with a mapper
-   * that refuses unknown properties holds every key to a property of the configuration classes.
+   * Dropwizard's default mapper ignores a key that binds to no property, so a misspelt or retired key
+   * in cedar-main.yml would load without complaint and configure nothing. The runtime factory refuses
+   * such a key, which holds every key of the shipped files to a property of the configuration classes.
    */
   @Test
   public void everyKeyOfTheMainConfigurationBindsToAProperty() throws Exception {
-    assertNotNull(strictFactory(CedarConfig.class).build(substitutingSource(), "cedar-main.yml"));
+    assertNotNull(runtimeFactory(CedarConfig.class).build(substitutingSource(), "cedar-main.yml"));
   }
 
   @Test
   public void everyKeyOfTheSearchConfigurationBindsToAProperty() throws Exception {
-    assertNotNull(strictFactory(OpensearchSettingsMappingsConfig.class)
-        .build(substitutingSource(), "cedar-search.json"));
+    assertNotNull(searchFactory().build(substitutingSource(), "cedar-search.json"));
   }
 
   @Test
-  public void theStrictReadingRefusesAKeyThatBindsToNoProperty() {
+  public void theRuntimeReadingRefusesAKeyThatBindsToNoProperty() {
     ConfigurationSourceProvider misspelt = path -> new ByteArrayInputStream(
         "host: \"metadatacenter.orgx\"\nhots: \"metadatacenter.orgx\"\n".getBytes(StandardCharsets.UTF_8));
 
     ConfigurationException refusal = assertThrows(ConfigurationException.class,
-        () -> strictFactory(CedarConfig.class).build(misspelt, "misspelt.yml"));
+        () -> runtimeFactory(CedarConfig.class).build(misspelt, "misspelt.yml"));
     assertTrue(refusal.getMessage().contains("hots"), refusal.getMessage());
   }
 
   /**
-   * The runtime factory stays lenient for one reason: Dropwizard applies every system property under
-   * its prefix as an override, and the terminology server reads -Dcedar.terminology.* properties of its
-   * own that no configuration class declares. This factory uses a prefix no property carries, so it
-   * reads the files alone.
+   * The services read cedar.terminology.* and cedar.test.* properties directly. Under the old override
+   * prefix, cedar, Dropwizard applied them to the configuration as well, which is why the runtime read
+   * had to stay lenient. They now fall outside the override prefix and leave the configuration alone.
    */
-  private static <T> YamlConfigurationFactory<T> strictFactory(Class<T> type) {
-    return new YamlConfigurationFactory<>(type, Validation.buildDefaultValidatorFactory().getValidator(),
-        Jackson.newObjectMapper().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES), "cedar-strict-read");
+  @Test
+  public void aPropertyTheServicesReadDirectlyIsNotAnOverride() throws Exception {
+    String property = "cedar.terminology.openSnapshots.max";
+    String previous = System.setProperty(property, "4");
+    try {
+      assertNotNull(runtimeFactory(CedarConfig.class).build(substitutingSource(), "cedar-main.yml"));
+    } finally {
+      restore(property, previous);
+    }
+  }
+
+  @Test
+  public void anOverrideSetsTheEntryAtItsPath() throws Exception {
+    String property = CedarConfig.MAIN_OVERRIDE_PREFIX + ".host";
+    String previous = System.setProperty(property, "override.orgx");
+    try {
+      assertEquals("override.orgx",
+          runtimeFactory(CedarConfig.class).build(substitutingSource(), "cedar-main.yml").getHost());
+    } finally {
+      restore(property, previous);
+    }
+  }
+
+  /**
+   * An override of cedar-main.yml must not reach cedar-search.json, where every entry of the main file
+   * is unknown. A shared prefix once let a valid override of host stop the service.
+   */
+  @Test
+  public void anOverrideOfTheMainConfigurationLeavesTheSearchConfigurationAlone() {
+    String property = CedarConfig.MAIN_OVERRIDE_PREFIX + ".host";
+    String previous = System.setProperty(property, "override.orgx");
+    try {
+      CedarConfig config = CedarConfig.buildForEnvironment(
+          CedarEnvironmentVariableProvider.getFor(SystemComponent.ALL));
+      assertEquals("override.orgx", config.getHost());
+      assertNotNull(config.getSearchSettingsMappingsConfig().getMappings());
+    } finally {
+      restore(property, previous);
+    }
+  }
+
+  @Test
+  public void anOverrideOfAnEntryThatBindsToNoPropertyStopsTheRead() {
+    String property = CedarConfig.MAIN_OVERRIDE_PREFIX + ".hots";
+    String previous = System.setProperty(property, "override.orgx");
+    try {
+      ConfigurationException refusal = assertThrows(ConfigurationException.class,
+          () -> runtimeFactory(CedarConfig.class).build(substitutingSource(), "cedar-main.yml"));
+      assertTrue(refusal.getMessage().contains("hots"), refusal.getMessage());
+    } finally {
+      restore(property, previous);
+    }
+  }
+
+  private static <T> YamlConfigurationFactory<T> runtimeFactory(Class<T> type) {
+    return CedarConfig.configurationFactory(type, Validation.buildDefaultValidatorFactory().getValidator(),
+        CedarConfig.MAIN_OVERRIDE_PREFIX);
+  }
+
+  private static YamlConfigurationFactory<OpensearchSettingsMappingsConfig> searchFactory() {
+    return CedarConfig.configurationFactory(OpensearchSettingsMappingsConfig.class,
+        Validation.buildDefaultValidatorFactory().getValidator(), CedarConfig.SEARCH_OVERRIDE_PREFIX);
+  }
+
+  private static void restore(String property, String previous) {
+    if (previous == null) {
+      System.clearProperty(property);
+    } else {
+      System.setProperty(property, previous);
+    }
   }
 
   private static SubstitutingSourceProvider substitutingSource() {

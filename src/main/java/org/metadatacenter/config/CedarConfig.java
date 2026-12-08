@@ -1,6 +1,7 @@
 package org.metadatacenter.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import io.dropwizard.core.Configuration;
 import io.dropwizard.configuration.ConfigurationException;
 import io.dropwizard.configuration.ConfigurationFactory;
@@ -124,6 +125,29 @@ public class CedarConfig extends Configuration {
   private LinkedDataUtil linkedDataUtil;
   private MicroserviceUrlUtil microserviceUrlUtil;
 
+  /**
+   * The prefixes of the system properties Dropwizard applies to the two files as overrides. A property
+   * {@code -Dcedar.config.<path>=<value>} sets the entry of cedar-main.yml at that path, and
+   * {@code -Dcedar.search.<path>=<value>} the entry of cedar-search.json. Each file has a prefix of its
+   * own because an override under a shared prefix would reach both files, and every entry of one is
+   * unknown to the other. No other CEDAR property begins with either, so the properties the services
+   * read directly, such as {@code cedar.terminology.*} and {@code cedar.test.*}, are not taken for
+   * configuration entries.
+   */
+  static final String MAIN_OVERRIDE_PREFIX = "cedar.config";
+  static final String SEARCH_OVERRIDE_PREFIX = "cedar.search";
+
+  /**
+   * The factory that reads one of the two files. It refuses an entry that binds to no property, whether
+   * the entry is in the file or arrives as an override, so a misspelt or retired entry stops the service
+   * at startup instead of configuring nothing.
+   */
+  static <T> YamlConfigurationFactory<T> configurationFactory(Class<T> type, Validator validator,
+                                                              String overridePrefix) {
+    return new YamlConfigurationFactory<>(type, validator,
+        Jackson.newObjectMapper().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES), overridePrefix);
+  }
+
   private static CedarConfig buildInstance(Map<String, String> environment) {
 
     final CedarConfig config;
@@ -136,8 +160,8 @@ public class CedarConfig extends Configuration {
     // Read main config
     final String mainConfigFileName = "cedar-main.yml";
 
-    final ConfigurationFactory<CedarConfig> mainConfigurationFactory = new YamlConfigurationFactory<>(
-        CedarConfig.class, validator, Jackson.newObjectMapper(), "cedar");
+    final ConfigurationFactory<CedarConfig> mainConfigurationFactory = configurationFactory(CedarConfig.class,
+        validator, MAIN_OVERRIDE_PREFIX);
 
     try {
       config = mainConfigurationFactory.build(substitutingSourceProvider, mainConfigFileName);
@@ -161,9 +185,8 @@ public class CedarConfig extends Configuration {
   private static OpensearchSettingsMappingsConfig getSettingsMappingsConfigFromFile(String configFileName,
                                                                                     Validator validator,
                                                                                     SubstitutingSourceProvider substitutingSourceProvider) {
-    final ConfigurationFactory<OpensearchSettingsMappingsConfig> configurationFactory = new
-        YamlConfigurationFactory<>(
-        OpensearchSettingsMappingsConfig.class, validator, Jackson.newObjectMapper(), "cedar");
+    final ConfigurationFactory<OpensearchSettingsMappingsConfig> configurationFactory =
+        configurationFactory(OpensearchSettingsMappingsConfig.class, validator, SEARCH_OVERRIDE_PREFIX);
 
     try {
       return configurationFactory.build(substitutingSourceProvider, configFileName);
