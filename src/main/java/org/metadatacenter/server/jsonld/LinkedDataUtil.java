@@ -130,8 +130,15 @@ public class LinkedDataUtil {
 
   public <T extends CedarResourceId> T buildNewLinkedDataIdObject(Class<T> type) {
     CedarResourceType cedarResourceType = CedarResourceType.forResourceIdClass(type);
+    if (cedarResourceType == null) {
+      throw new IllegalArgumentException("No resource type has the identifier class " + type.getName());
+    }
     String id = buildNewLinkedDataId(cedarResourceType);
-    return (T) CedarResourceId.build(id, cedarResourceType);
+    CedarResourceId resourceId = CedarResourceId.build(id, cedarResourceType);
+    if (resourceId == null) {
+      throw new IllegalArgumentException("No identifier can be built for the resource type " + cedarResourceType);
+    }
+    return (T) resourceId;
   }
 
   public @Nullable String getUUID(@Nullable String resourceId, CedarResourceType resourceType) {
