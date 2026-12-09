@@ -12,6 +12,10 @@ public class FolderStructureConfig {
 
   private GraphCategory caDSRRootCategory;
 
+  @SuppressWarnings("NullAway.Init")
+  public FolderStructureConfig() {
+  }
+
   public GraphFolder getRootFolder() {
     return rootFolder;
   }

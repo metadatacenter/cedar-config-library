@@ -6,6 +6,10 @@ public class AdminUserConfig {
   private String password;
   private String apiKey;
 
+  @SuppressWarnings("NullAway.Init")
+  public AdminUserConfig() {
+  }
+
   public String getUserName() {
     return userName;
   }

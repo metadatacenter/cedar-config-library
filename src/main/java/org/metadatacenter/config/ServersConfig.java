@@ -26,6 +26,10 @@ public class ServersConfig {
 
   private ServerConfig bridge;
 
+  @SuppressWarnings("NullAway.Init")
+  public ServersConfig() {
+  }
+
   public ServerConfig getGroup() {
     return group;
   }
@@ -95,7 +99,7 @@ public class ServersConfig {
       case BRIDGE:
         return bridge;
       default:
-        return null;
+        throw new IllegalArgumentException("No configuration for server " + serverName);
     }
   }
 }

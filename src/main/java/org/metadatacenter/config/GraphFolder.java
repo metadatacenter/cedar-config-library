@@ -6,6 +6,10 @@ public class GraphFolder {
 
   private String description;
 
+  @SuppressWarnings("NullAway.Init")
+  public GraphFolder() {
+  }
+
   public String getPath() {
     return path;
   }

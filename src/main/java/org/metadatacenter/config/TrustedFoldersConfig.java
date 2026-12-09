@@ -3,6 +3,7 @@ package org.metadatacenter.config;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.util.StdConverter;
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.util.json.JsonMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,12 +16,12 @@ import java.util.Map;
 @JsonDeserialize(converter = TrustedFoldersConfigConverter.class)
 public class TrustedFoldersConfig {
 
-  private String foldersStr;
+  private @Nullable String foldersStr;
 
   @JsonIgnore
   private Map<String, String> foldersMap = new HashMap<>();
 
-  public String getFoldersStr() {
+  public @Nullable String getFoldersStr() {
     return foldersStr;
   }
 

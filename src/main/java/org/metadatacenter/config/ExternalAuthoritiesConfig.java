@@ -25,6 +25,10 @@ public class ExternalAuthoritiesConfig {
 
   private ExternalAuthorityPubMed pubMed;
 
+  @SuppressWarnings("NullAway.Init")
+  public ExternalAuthoritiesConfig() {
+  }
+
   public OutboundTimeoutOverride getTimeouts() {
     return timeouts;
   }

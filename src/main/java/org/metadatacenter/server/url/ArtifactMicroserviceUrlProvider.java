@@ -1,5 +1,6 @@
 package org.metadatacenter.server.url;
 
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.config.ServerConfig;
 import org.metadatacenter.id.CedarArtifactId;
 import org.metadatacenter.model.CedarResourceType;
@@ -14,13 +15,13 @@ public class ArtifactMicroserviceUrlProvider extends MicroserviceUrlProvider {
 
   protected static final String VALIDATE_COMMAND = "artifact-validations";
 
-  private final org.metadatacenter.server.jsonld.LinkedDataUtil identifiers;
+  private final org.metadatacenter.server.jsonld.@Nullable LinkedDataUtil identifiers;
 
   public ArtifactMicroserviceUrlProvider(ServerConfig server) {
     this(server, null);
   }
 
-  public ArtifactMicroserviceUrlProvider(ServerConfig server, org.metadatacenter.server.jsonld.LinkedDataUtil identifiers) {
+  public ArtifactMicroserviceUrlProvider(ServerConfig server, org.metadatacenter.server.jsonld.@Nullable LinkedDataUtil identifiers) {
     super(server.getBase(), server.getTimeouts());
     this.identifiers = identifiers;
   }

@@ -1,5 +1,6 @@
 package org.metadatacenter.config.environment;
 
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.model.SystemComponent;
 
 import java.util.ArrayList;
@@ -62,7 +63,7 @@ public final class CedarEnvironmentReport {
       VariableState state,
       boolean secure,
       CedarEnvironmentVariableType type,
-      String value,
+      @Nullable String value,
       boolean presentInHostEnvironment) {
   }
 
@@ -89,7 +90,7 @@ public final class CedarEnvironmentReport {
       String sandboxValue = sandbox == null ? null : sandbox.get(name);
 
       VariableState state;
-      String reportedValue;
+      @Nullable String reportedValue;
       if (!isDeclared) {
         state = VariableState.NOT_DECLARED;
         reportedValue = null;

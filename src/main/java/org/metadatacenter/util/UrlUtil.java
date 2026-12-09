@@ -3,6 +3,7 @@ package org.metadatacenter.util.http;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import com.google.common.base.Charsets;
+import org.jspecify.annotations.Nullable;
 
 public final class UrlUtil {
 
@@ -19,7 +20,7 @@ public final class UrlUtil {
     return url;
   }
 
-  public static String urlEncode(String value) {
+  public static @Nullable String urlEncode(@Nullable String value) {
     try {
       return URLEncoder.encode(value, Charsets.UTF_8.name());
     } catch (Exception e) {
@@ -28,7 +29,7 @@ public final class UrlUtil {
     return null;
   }
 
-  public static String urlDecode(String value) {
+  public static @Nullable String urlDecode(@Nullable String value) {
     try {
       return URLDecoder.decode(value, Charsets.UTF_8.name());
     } catch (Exception e) {

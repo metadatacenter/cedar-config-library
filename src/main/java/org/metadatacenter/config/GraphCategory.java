@@ -6,6 +6,10 @@ public class GraphCategory {
   private String description;
   private String identifier;
 
+  @SuppressWarnings("NullAway.Init")
+  public GraphCategory() {
+  }
+
   public String getName() {
     return name;
   }

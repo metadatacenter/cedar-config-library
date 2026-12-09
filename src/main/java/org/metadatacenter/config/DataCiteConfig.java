@@ -23,6 +23,10 @@ public class DataCiteConfig {
   @JsonProperty("enabled")
   private boolean enabled;
 
+  @SuppressWarnings("NullAway.Init")
+  public DataCiteConfig() {
+  }
+
   public String getRepositoryId() {
     return repositoryId;
   }

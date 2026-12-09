@@ -3,6 +3,7 @@ package org.metadatacenter.config.environment;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The one place a secret is turned into something safe to show.
@@ -52,10 +53,14 @@ public final class CedarSecretMasker {
    * The value as it may be shown. {@code null} stays {@code null} — an unset variable and a masked
    * one are different facts and the report distinguishes them.
    */
-  public static String mask(String value) {
+  public static @Nullable String mask(@Nullable String value) {
     if (value == null) {
       return null;
     }
+    return maskPresent(value);
+  }
+
+  private static String maskPresent(String value) {
     if (value.isEmpty()) {
       return "";
     }
@@ -87,7 +92,7 @@ public final class CedarSecretMasker {
    * <p>Literal text around a placeholder is still masked, because a value can be part secret and
    * part unresolved and only the placeholder half is safe to show.
    */
-  public static String maskPreservingPlaceholders(String value) {
+  public static @Nullable String maskPreservingPlaceholders(@Nullable String value) {
     if (value == null) {
       return null;
     }
@@ -102,7 +107,7 @@ public final class CedarSecretMasker {
       literalStart = matcher.end();
     }
     if (!found) {
-      return mask(value);
+      return maskPresent(value);
     }
     masked.append(maskLiteralRun(value.substring(literalStart)));
     return masked.toString();
@@ -120,11 +125,11 @@ public final class CedarSecretMasker {
     if (run.isEmpty() || run.chars().noneMatch(Character::isLetterOrDigit)) {
       return run;
     }
-    return mask(run);
+    return maskPresent(run);
   }
 
   /** The value masked when {@code secret}, and unchanged otherwise. */
-  public static String maskIf(boolean secret, String value) {
+  public static @Nullable String maskIf(boolean secret, @Nullable String value) {
     return secret ? mask(value) : value;
   }
 
@@ -133,7 +138,7 @@ public final class CedarSecretMasker {
    * separator-insensitively, so {@code userPassword}, {@code user_password} and {@code PASSWORD}
    * all match.
    */
-  public static boolean isSecretKey(String key) {
+  public static boolean isSecretKey(@Nullable String key) {
     if (key == null) {
       return false;
     }

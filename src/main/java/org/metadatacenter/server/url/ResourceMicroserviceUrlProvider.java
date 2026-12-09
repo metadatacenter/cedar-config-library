@@ -1,5 +1,6 @@
 package org.metadatacenter.server.url;
 
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.config.ServerConfig;
 import org.metadatacenter.id.CedarArtifactId;
 import org.metadatacenter.model.CedarResourceType;
@@ -12,13 +13,13 @@ import static org.metadatacenter.constant.CedarQueryParameters.QP_RESOURCE_TYPE;
 
 public class ResourceMicroserviceUrlProvider extends MicroserviceUrlProvider {
 
-  private final org.metadatacenter.server.jsonld.LinkedDataUtil identifiers;
+  private final org.metadatacenter.server.jsonld.@Nullable LinkedDataUtil identifiers;
 
   public ResourceMicroserviceUrlProvider(ServerConfig server) {
     this(server, null);
   }
 
-  public ResourceMicroserviceUrlProvider(ServerConfig server, org.metadatacenter.server.jsonld.LinkedDataUtil identifiers) {
+  public ResourceMicroserviceUrlProvider(ServerConfig server, org.metadatacenter.server.jsonld.@Nullable LinkedDataUtil identifiers) {
     super(server.getBase(), server.getTimeouts());
     this.identifiers = identifiers;
   }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.config.LinkedDataConfig;
 import org.metadatacenter.constant.LinkedData;
 import org.metadatacenter.id.CedarResourceId;
@@ -51,7 +52,7 @@ public class LinkedDataUtil {
   }
 
   /** Resolve a typed HTTP selector without changing a document's stored identity. */
-  public String resolveResourceId(CedarResourceType type, String value) {
+  public String resolveResourceId(CedarResourceType type, @Nullable String value) {
     // Groups and categories have typed HTTP paths too, but are not filesystem selectors in
     // command bodies. Keep the untyped overload's folder/artifact restriction below.
     if (type != CedarResourceType.GROUP && type != CedarResourceType.CATEGORY) {
@@ -72,18 +73,17 @@ public class LinkedDataUtil {
   }
 
   /** Resolve a self-describing selector such as templates/uuid or its legacy absolute IRI. */
-  public String resolveResourceId(String value) {
+  public String resolveResourceId(@Nullable String value) {
     if (value == null) throw new UnresolvableIdentifierException("A resource identifier is required");
     String path = value;
     if (value.contains("://")) return value;
     int separator = path.indexOf('/');
     CedarResourceType type = separator > 0 ? CedarResourceType.forPrefix(path.substring(0, separator)) : null;
-    requireAddressableType(type);
-    return resolveResourceId(type, value);
+    return resolveResourceId(requireAddressableType(type), value);
   }
 
   /** The self-describing form used in query parameters and command bodies. */
-  public String resourceRequestId(String value) {
+  public String resourceRequestId(@Nullable String value) {
     String resolved = resolveResourceId(value);
     if (!resolved.startsWith(ldConfig.getBase())) return resolved;
     String relative = resolved.substring(ldConfig.getBase().length());
@@ -102,21 +102,22 @@ public class LinkedDataUtil {
         ? resolved.substring(prefix.length()) : resolved;
   }
 
-  private static boolean isShortIdentifier(String value) {
+  private static boolean isShortIdentifier(@Nullable String value) {
     return value != null && value.matches("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
   }
 
-  private static boolean isIdentifierSegment(String value) {
+  private static boolean isIdentifierSegment(@Nullable String value) {
     return value != null && value.matches("[A-Za-z0-9_-]+");
   }
 
-  private static void requireAddressableType(CedarResourceType type) {
-    if (!isAddressableType(type)) {
+  private static CedarResourceType requireAddressableType(@Nullable CedarResourceType type) {
+    if (type == null || !isAddressableType(type)) {
       throw new UnresolvableIdentifierException("Expected a folder or artifact type");
     }
+    return type;
   }
 
-  private static boolean isAddressableType(CedarResourceType type) {
+  private static boolean isAddressableType(@Nullable CedarResourceType type) {
     return type == CedarResourceType.FOLDER || type == CedarResourceType.TEMPLATE
         || type == CedarResourceType.ELEMENT || type == CedarResourceType.FIELD
         || type == CedarResourceType.INSTANCE;
@@ -133,7 +134,7 @@ public class LinkedDataUtil {
     return (T) CedarResourceId.build(id, cedarResourceType);
   }
 
-  public String getUUID(String resourceId, CedarResourceType resourceType) {
+  public @Nullable String getUUID(@Nullable String resourceId, CedarResourceType resourceType) {
     if (resourceId != null) {
       int pos = resourceId.lastIndexOf(SEPARATOR);
       return resourceId.substring(pos + 1);
@@ -362,7 +363,7 @@ public class LinkedDataUtil {
     return new LinkedHashSet<>(childNames(schemaNode));
   }
 
-  private ObjectNode contextOf(JsonNode node) {
+  private @Nullable ObjectNode contextOf(JsonNode node) {
     JsonNode context = node.get(LinkedData.CONTEXT);
     return context != null && context.isObject() ? (ObjectNode) context : null;
   }
@@ -439,7 +440,7 @@ public class LinkedDataUtil {
   }
 
   /** A multi-instance child is an array; the child itself is what the array holds. */
-  private JsonNode childDefinition(JsonNode declared) {
+  private @Nullable JsonNode childDefinition(@Nullable JsonNode declared) {
     if (declared == null || !declared.isObject()) {
       return null;
     }
@@ -451,7 +452,7 @@ public class LinkedDataUtil {
     return UNMAPPED_INPUT_TYPES.contains(child.path(ModelNodeNames.UI).path(ModelNodeNames.UI_FIELD_INPUT_TYPE).asText());
   }
 
-  private ObjectNode contextPropertiesOf(JsonNode properties) {
+  private @Nullable ObjectNode contextPropertiesOf(JsonNode properties) {
     JsonNode context = properties.get(LinkedData.CONTEXT);
     if (context == null || !context.isObject()) {
       return null;

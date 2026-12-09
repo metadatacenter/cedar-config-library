@@ -6,6 +6,10 @@ public class BlueprintDefaultAPIKey {
 
   private String description;
 
+  @SuppressWarnings("NullAway.Init")
+  public BlueprintDefaultAPIKey() {
+  }
+
   public String getServiceName() {
     return serviceName;
   }

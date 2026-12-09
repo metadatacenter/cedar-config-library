@@ -30,6 +30,10 @@ public class HibernateConfig {
 
   private long validationIntervalMillis;
 
+  @SuppressWarnings("NullAway.Init")
+  public HibernateConfig() {
+  }
+
   public String getUrl() {
     return url;
   }

@@ -7,6 +7,10 @@ public class BioPortal extends ServerConfig {
   private int connectTimeout;
   private int socketTimeout;
 
+  @SuppressWarnings("NullAway.Init")
+  public BioPortal() {
+  }
+
   public String getApiKey() {
     return apiKey;
   }

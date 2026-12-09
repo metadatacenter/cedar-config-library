@@ -1,5 +1,7 @@
 package org.metadatacenter.config.environment;
 
+import org.jspecify.annotations.Nullable;
+
 public enum CedarEnvironmentVariable {
 
   CEDAR_VERSION("CEDAR_VERSION"),
@@ -382,7 +384,7 @@ public enum CedarEnvironmentVariable {
     return secure == CedarEnvironmentVariableSecure.YES;
   }
 
-  public static CedarEnvironmentVariable forName(String name) {
+  public static @Nullable CedarEnvironmentVariable forName(String name) {
     for (CedarEnvironmentVariable ev : values()) {
       if (ev.getName().equals(name)) {
         return ev;

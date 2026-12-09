@@ -8,6 +8,7 @@ import io.dropwizard.configuration.ConfigurationFactory;
 import io.dropwizard.configuration.SubstitutingSourceProvider;
 import io.dropwizard.configuration.YamlConfigurationFactory;
 import io.dropwizard.jackson.Jackson;
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.server.jsonld.LinkedDataUtil;
 import org.metadatacenter.server.url.MicroserviceUrlUtil;
 import org.slf4j.Logger;
@@ -119,11 +120,15 @@ public class CedarConfig extends Configuration {
 
   protected static final Logger log = LoggerFactory.getLogger(CedarConfig.class);
 
-  private static CedarConfig instance;
-  private static Map<String, String> instanceEnvironment;
+  private static @Nullable CedarConfig instance;
+  private static @Nullable Map<String, String> instanceEnvironment;
 
   private LinkedDataUtil linkedDataUtil;
   private MicroserviceUrlUtil microserviceUrlUtil;
+
+  @SuppressWarnings("NullAway.Init")
+  public CedarConfig() {
+  }
 
   /**
    * The prefixes of the system properties Dropwizard applies to the two files as overrides. A property
@@ -223,7 +228,7 @@ public class CedarConfig extends Configuration {
     if (instance == null) {
       instance = buildInstance(environment);
       instanceEnvironment = snapshot;
-    } else if (!instanceEnvironment.equals(snapshot)) {
+    } else if (!snapshot.equals(instanceEnvironment)) {
       log.info("CedarConfig requested for an environment that differs from the cached one; rebuilding");
       instance = buildInstance(environment);
       instanceEnvironment = snapshot;
@@ -249,7 +254,7 @@ public class CedarConfig extends Configuration {
         : Collections.unmodifiableMap(new LinkedHashMap<>(instanceEnvironment));
   }
 
-  private static Map<String, String> nonNullEntries(Map<String, String> environment) {
+  private static Map<String, String> nonNullEntries(@Nullable Map<String, String> environment) {
     Map<String, String> nonNull = new HashMap<>();
     if (environment != null) {
       for (Map.Entry<String, String> entry : environment.entrySet()) {

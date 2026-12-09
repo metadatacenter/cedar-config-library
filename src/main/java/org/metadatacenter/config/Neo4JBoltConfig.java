@@ -1,5 +1,7 @@
 package org.metadatacenter.config;
 
+import org.jspecify.annotations.Nullable;
+
 public class Neo4JBoltConfig {
 
   private String uri;
@@ -15,7 +17,11 @@ public class Neo4JBoltConfig {
    * tell it otherwise: the per-server Neo4j footprint was whatever the driver chose, with no way to
    * lower it for a deployment running many services against one database.
    */
-  private Integer maxConnectionPoolSize;
+  private @Nullable Integer maxConnectionPoolSize;
+
+  @SuppressWarnings("NullAway.Init")
+  public Neo4JBoltConfig() {
+  }
 
   public String getUri() {
     return uri;
@@ -29,7 +35,7 @@ public class Neo4JBoltConfig {
     return userPassword;
   }
 
-  public Integer getMaxConnectionPoolSize() {
+  public @Nullable Integer getMaxConnectionPoolSize() {
     return maxConnectionPoolSize;
   }
 }

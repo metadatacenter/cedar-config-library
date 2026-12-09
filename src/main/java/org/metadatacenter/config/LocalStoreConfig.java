@@ -14,6 +14,10 @@ public class LocalStoreConfig {
   /** Comma-separated ontology acronyms to serve locally (e.g. {@code "DOID,NCIT"}). */
   private String localOntologies;
 
+  @SuppressWarnings("NullAway.Init")
+  public LocalStoreConfig() {
+  }
+
   public String getCatalogPath() {
     return catalogPath;
   }

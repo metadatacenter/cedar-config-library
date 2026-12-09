@@ -1,5 +1,6 @@
 package org.metadatacenter.server.url;
 
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.config.ServersConfig;
 
 public class MicroserviceUrlUtil {
@@ -13,7 +14,7 @@ public class MicroserviceUrlUtil {
     this(servers, null);
   }
 
-  public MicroserviceUrlUtil(ServersConfig servers, org.metadatacenter.server.jsonld.LinkedDataUtil identifiers) {
+  public MicroserviceUrlUtil(ServersConfig servers, org.metadatacenter.server.jsonld.@Nullable LinkedDataUtil identifiers) {
     user = new UserMicroserviceUrlProvider(servers.getUser());
     artifact = new ArtifactMicroserviceUrlProvider(servers.getArtifact(), identifiers);
     resource = new ResourceMicroserviceUrlProvider(servers.getResource(), identifiers);

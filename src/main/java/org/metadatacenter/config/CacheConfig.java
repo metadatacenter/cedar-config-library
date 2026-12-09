@@ -13,6 +13,10 @@ public class CacheConfig {
 
   private CacheServerPersistent persistent;
 
+  @SuppressWarnings("NullAway.Init")
+  public CacheConfig() {
+  }
+
   public CacheServerPersistent getPersistent() {
     return persistent;
   }
