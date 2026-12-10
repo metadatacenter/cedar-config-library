@@ -4,9 +4,9 @@ package org.metadatacenter.config;
  * Configuration for the terminology server's local, version-aware SQLite store.
  *
  * When {@code catalogPath} is set and {@code localOntologies} names at least one ontology, the
- * terminology server serves those ontologies' hierarchy operations from local snapshots (falling
- * back to BioPortal for everything else). Left empty (the default), the local store is disabled and
- * all requests go to BioPortal.
+ * terminology server serves routed requests for those ingested ontologies from the local SQLite
+ * store (falling back to BioPortal for everything else). Left empty (the default), the local store
+ * is disabled and all requests go to BioPortal.
  */
 public class LocalStoreConfig {
 

@@ -473,9 +473,9 @@ assertEquals("template-instances", artifactServerCollections.get("instance"));
 
   /**
    * The Monitor reads every other server's health over its application base URL, because the admin
-   * connector it used to call is bound to loopback and answers no other host. Ten of the fifteen
-   * declared only an admin base, which left that page reaching nothing under Compose, so the
-   * presence of a base on all fifteen is the thing to hold.
+   * connector is bound to loopback and answers no other host. Every server in {@link ServerName}
+   * must therefore declare an application base URL so the Monitor can reach it under Compose as
+   * well as natively.
    */
   @Test
   public void testEveryServerDeclaresAnApplicationBase() throws Exception {

@@ -48,14 +48,14 @@ public class CedarConfigEnvironmentDescriptor {
     Set<SystemComponent> cedarHome = componentsOf(CedarEnvironmentVariable.CEDAR_HOME);
     cedarHome.add(SystemComponent.ADMIN_TOOL); // generate-nginx-config, export dir
     cedarHome.add(SystemComponent.CADSR_TOOL);
-    cedarHome.add(SystemComponent.UTIL_BIN); // utility shell scrips
+    cedarHome.add(SystemComponent.UTIL_BIN); // utility shell scripts
     // The monitoring server's /host routes read the checkout and the log directory under CEDAR_HOME.
     // Only the monitor declares it: no other service has business looking at the box's filesystem, and
     // widening the sandbox past what a component actually reads is what the sandbox exists to prevent.
     cedarHome.add(SystemComponent.SERVER_MONITOR);
 
     Set<SystemComponent> keycloakHome = componentsOf(CedarEnvironmentVariable.CEDAR_KEYCLOAK_HOME);
-    keycloakHome.add(SystemComponent.UTIL_BIN); // utility shell scrips
+    keycloakHome.add(SystemComponent.UTIL_BIN); // utility shell scripts
 
     Set<SystemComponent> keycloakAllowInsecureTls =
         componentsOf(CedarEnvironmentVariable.CEDAR_KEYCLOAK_ALLOW_INSECURE_TLS);
@@ -94,7 +94,7 @@ public class CedarConfigEnvironmentDescriptor {
     cedarBioportalRestBase.add(SystemComponent.SERVER_TERMINOLOGY);
 
     Set<SystemComponent> cedarGA4TrackingId = componentsOf(CedarEnvironmentVariable.CEDAR_GA4_TRACKING_ID);
-    // gulpfile.js replaces int version.js
+    // gulpfile.js replaces in version.js
     cedarGA4TrackingId.add(SystemComponent.FRONTEND_DEVELOPMENT);
     cedarGA4TrackingId.add(SystemComponent.FRONTEND_TEST);
     cedarGA4TrackingId.add(SystemComponent.FRONTEND_PRODUCTION);
@@ -436,7 +436,7 @@ public class CedarConfigEnvironmentDescriptor {
 
     // The Cypher log filter is the exception among the log variables: it is read on the enqueue path,
     // which every service has, rather than by the worker's jobs. A host that sets it for the worker
-    // alone would still log the excluded queries from the other fourteen.
+    // alone would still log the excluded queries from the other services.
     componentsOf(CedarEnvironmentVariable.CEDAR_LOG_CYPHER_EXCLUDED_METHODS)
         .addAll(allMicroservices);
 

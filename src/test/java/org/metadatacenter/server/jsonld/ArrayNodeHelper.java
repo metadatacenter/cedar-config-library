@@ -3,7 +3,7 @@ package org.metadatacenter.server.jsonld;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-/** Sets the child order a container declares, which is the list the prune reads. */
+/** Sets the {@code _ui.order} presentation list on a test container. */
 final class ArrayNodeHelper {
   private ArrayNodeHelper() {
   }

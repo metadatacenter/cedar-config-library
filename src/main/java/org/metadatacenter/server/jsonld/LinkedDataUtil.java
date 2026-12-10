@@ -123,7 +123,6 @@ public class LinkedDataUtil {
         || type == CedarResourceType.INSTANCE;
   }
 
-  //TODO: create wrapped object
   public String buildNewLinkedDataId(CedarResourceType resourceType) {
     return getLinkedDataId(resourceType, UUID.randomUUID().toString());
   }
@@ -216,9 +215,9 @@ public class LinkedDataUtil {
    * for one inside an element.
    *
    * <p>A term already present is left alone, whoever assigned it: an identifier is worth having
-   * because it is stable, and re-minting on every save would take that away. A blank name is skipped
-   * rather than named — an attribute with no name is a defect in whatever wrote it, and minting for it
-   * would create a property IRI nothing can be said about.
+   * because it is stable, and re-minting on every save would take that away. A blank name is removed
+   * rather than named — an attribute with no name is draft UI state, and minting for it would create
+   * a property IRI nothing can be said about.
    */
   public void addAttributeValuePropertyIris(JsonNode nodeContent, CedarResourceType resourceType) {
     if (resourceType.equals(CedarResourceType.INSTANCE)) {

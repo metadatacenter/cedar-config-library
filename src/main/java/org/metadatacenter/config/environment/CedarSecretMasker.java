@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
  * The one place a secret is turned into something safe to show.
  *
  * <p>Two callers need this and they need it to agree: the boot-time sandbox report in
- * {@link CedarEnvironmentVariableLookup}, which writes to the service log, and the monitoring
+ * {@link org.metadatacenter.config.CedarEnvironmentVariableLookup}, which writes to the service log, and the monitoring
  * server's environment and configuration pages, which serve over HTTP on the application
  * connector that nginx proxies to a public host. A masker per caller is a masker that drifts,
  * and the one that drifts is the one nobody is reading when it stops masking.
