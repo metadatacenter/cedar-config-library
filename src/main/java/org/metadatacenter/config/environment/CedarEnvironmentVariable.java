@@ -55,6 +55,12 @@ public enum CedarEnvironmentVariable {
   CEDAR_LOG_MYSQL_USER("CEDAR_LOG_MYSQL_USER"),
   CEDAR_LOG_MYSQL_PASSWORD("CEDAR_LOG_MYSQL_PASSWORD", CedarEnvironmentVariableSecure.YES),
 
+  // The schema action Hibernate takes at startup on the messaging and log databases. Optional, and
+  // cedar-main.yml defaults it to `validate`, so a server that sets nothing can never change its
+  // schema. The development profile, the Docker profile and the test environment set `update`,
+  // because they build their schemas from empty databases.
+  CEDAR_MYSQL_SCHEMA_ACTION("CEDAR_MYSQL_SCHEMA_ACTION", CedarEnvironmentVariableOptional.YES),
+
   // The log aggregation jobs in the worker: LiveAggregatorJob, HistoricalBackfillJob, LogPruneJob.
   // Every one is optional and carries a default in the job that reads it, which is why they were read
   // with System.getenv straight past this model — declaring a variable makes it mandatory, and a batch

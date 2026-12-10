@@ -200,6 +200,11 @@ public class CedarConfigEnvironmentDescriptor {
     cedarLoggingMysqlPassword.add(SystemComponent.SERVER_WORKER);
     cedarLoggingMysqlPassword.add(SystemComponent.SERVER_MONITOR);
 
+    Set<SystemComponent> cedarMysqlSchemaAction = componentsOf(CedarEnvironmentVariable.CEDAR_MYSQL_SCHEMA_ACTION);
+    cedarMysqlSchemaAction.add(SystemComponent.SERVER_MESSAGING);
+    cedarMysqlSchemaAction.add(SystemComponent.SERVER_WORKER);
+    cedarMysqlSchemaAction.add(SystemComponent.SERVER_MONITOR);
+
     Set<SystemComponent> dataCiteRepositoryId = componentsOf(CedarEnvironmentVariable.CEDAR_DATACITE_REPOSITORY_ID);
     dataCiteRepositoryId.add(SystemComponent.SERVER_BRIDGE);
     Set<SystemComponent> dataCiteRepositoryPassword = componentsOf(CedarEnvironmentVariable.CEDAR_DATACITE_REPOSITORY_PASSWORD);
