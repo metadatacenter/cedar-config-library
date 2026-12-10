@@ -5,6 +5,10 @@ public class ExternalAuthorityEPACompTox {
 
   private String apiKey;
 
+  @SuppressWarnings("NullAway.Init")
+  public ExternalAuthorityEPACompTox() {
+  }
+
   public String getApiPrefix() {
     return apiPrefix;
   }

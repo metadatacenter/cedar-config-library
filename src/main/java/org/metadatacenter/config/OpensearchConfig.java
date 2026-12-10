@@ -24,6 +24,10 @@ public class OpensearchConfig {
 
   private int maxResultWindow;
 
+  @SuppressWarnings("NullAway.Init")
+  public OpensearchConfig() {
+  }
+
   public OpensearchIndexes getIndexes() {
     return indexes;
   }

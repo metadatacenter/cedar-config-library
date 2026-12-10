@@ -6,6 +6,10 @@ public class ArtifactServiceConfig {
   private String apiKey;
   private String previousApiKey;
 
+  @SuppressWarnings("NullAway.Init")
+  public ArtifactServiceConfig() {
+  }
+
   public String getApiKey() { return apiKey; }
   public String getPreviousApiKey() { return previousApiKey; }
 

@@ -6,6 +6,10 @@ public class ImportExportConfig {
 
   private String importDir;
 
+  @SuppressWarnings("NullAway.Init")
+  public ImportExportConfig() {
+  }
+
   public String getExportDir() {
     return exportDir;
   }

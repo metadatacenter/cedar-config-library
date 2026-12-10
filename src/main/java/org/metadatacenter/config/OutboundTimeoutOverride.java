@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
 import java.util.OptionalInt;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What one hop or one external authority changes about the class of call that reaches it.
@@ -19,13 +20,13 @@ import java.util.OptionalInt;
  */
 public class OutboundTimeoutOverride {
 
-  @JsonProperty @Min(100) @Max(120_000) private Integer connectMillis;
-  @JsonProperty @Min(100) @Max(600_000) private Integer responseMillis;
+  @JsonProperty @Min(100) @Max(120_000) private @Nullable Integer connectMillis;
+  @JsonProperty @Min(100) @Max(600_000) private @Nullable Integer responseMillis;
 
   public OutboundTimeoutOverride() {
   }
 
-  public OutboundTimeoutOverride(Integer connectMillis, Integer responseMillis) {
+  public OutboundTimeoutOverride(@Nullable Integer connectMillis, @Nullable Integer responseMillis) {
     this.connectMillis = connectMillis;
     this.responseMillis = responseMillis;
   }

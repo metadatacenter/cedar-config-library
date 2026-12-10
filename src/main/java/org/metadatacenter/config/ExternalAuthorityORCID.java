@@ -9,6 +9,10 @@ public class ExternalAuthorityORCID {
 
   private String clientSecret;
 
+  @SuppressWarnings("NullAway.Init")
+  public ExternalAuthorityORCID() {
+  }
+
   public String getTokenPrefix() {
     return tokenPrefix;
   }

@@ -21,6 +21,10 @@ public class ServerConfig {
   @JsonProperty @Valid
   private OutboundTimeoutOverride timeouts = new OutboundTimeoutOverride();
 
+  @SuppressWarnings("NullAway.Init")
+  public ServerConfig() {
+  }
+
   public int getHttpPort() {
     return httpPort;
   }

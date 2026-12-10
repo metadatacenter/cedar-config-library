@@ -1,18 +1,24 @@
 package org.metadatacenter.config;
 
+import org.jspecify.annotations.Nullable;
+
 public class GraphGroup {
 
   private String name;
 
-  private String displayName;
+  private @Nullable String displayName;
 
   private String description;
+
+  @SuppressWarnings("NullAway.Init")
+  public GraphGroup() {
+  }
 
   public String getName() {
     return name;
   }
 
-  public String getDisplayName() {
+  public @Nullable String getDisplayName() {
     return displayName;
   }
 

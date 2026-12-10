@@ -8,6 +8,10 @@ public class CacheServerConnection {
 
   private int timeout;
 
+  @SuppressWarnings("NullAway.Init")
+  public CacheServerConnection() {
+  }
+
   public String getHost() {
     return host;
   }

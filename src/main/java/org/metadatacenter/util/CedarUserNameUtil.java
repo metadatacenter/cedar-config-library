@@ -1,5 +1,6 @@
 package org.metadatacenter.util;
 
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.config.CedarConfig;
 import org.metadatacenter.server.security.model.user.CedarUserRepresentation;
 
@@ -9,7 +10,7 @@ public class CedarUserNameUtil {
 
   }
 
-  public static String getDisplayName(CedarConfig cedarConfig, CedarUserRepresentation ur) {
+  public static @Nullable String getDisplayName(CedarConfig cedarConfig, @Nullable CedarUserRepresentation ur) {
     if (ur != null) {
       String screenName = cedarConfig.getBlueprintUserProfile().getScreenNameTemplate();
       if (screenName != null) {
@@ -26,7 +27,7 @@ public class CedarUserNameUtil {
     }
   }
 
-  public static String getHomeFolderDescription(CedarConfig cedarConfig, CedarUserRepresentation ur) {
+  public static @Nullable String getHomeFolderDescription(CedarConfig cedarConfig, @Nullable CedarUserRepresentation ur) {
     if (ur != null) {
       String homeDescription = cedarConfig.getBlueprintUserProfile().getHomeFolderDescriptionTemplate();
       if (homeDescription != null) {

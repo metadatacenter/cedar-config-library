@@ -22,6 +22,10 @@ public class MongoConnection {
 
   private int maxPoolSize;
 
+  @SuppressWarnings("NullAway.Init")
+  public MongoConnection() {
+  }
+
   public String getHost() {
     return host;
   }

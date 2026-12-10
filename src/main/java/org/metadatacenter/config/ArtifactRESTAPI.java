@@ -10,6 +10,10 @@ public class ArtifactRESTAPI {
 
   private ArtifactRESTAPISummaries summaries;
 
+  @SuppressWarnings("NullAway.Init")
+  public ArtifactRESTAPI() {
+  }
+
   public PaginationConfig getPagination() {
     return pagination;
   }

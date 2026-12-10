@@ -8,6 +8,10 @@ public class OpensearchSettingsMappingsConfig {
 
   private OpensearchMappingsConfig mappings;
 
+  @SuppressWarnings("NullAway.Init")
+  public OpensearchSettingsMappingsConfig() {
+  }
+
   public Map<String, Object> getSettings() {
     return settings;
   }

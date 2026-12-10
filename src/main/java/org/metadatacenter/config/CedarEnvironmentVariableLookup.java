@@ -2,6 +2,7 @@ package org.metadatacenter.config;
 
 import io.dropwizard.configuration.UndefinedEnvironmentVariableException;
 import org.apache.commons.text.lookup.StringLookup;
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.config.environment.CedarEnvironmentVariable;
 import org.metadatacenter.config.environment.CedarSecretMasker;
 import org.slf4j.Logger;
@@ -104,7 +105,7 @@ public class CedarEnvironmentVariableLookup implements StringLookup {
   }
 
   @Override
-  public String lookup(String key) {
+  public @Nullable String lookup(String key) {
     String value = environment.get(key);
     if (value == null) {
       if (this.strict) {

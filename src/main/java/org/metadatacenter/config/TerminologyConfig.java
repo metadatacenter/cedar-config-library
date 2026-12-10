@@ -5,6 +5,10 @@ public class TerminologyConfig {
   private BioPortal bioPortal;
   private LocalStoreConfig localStore;
 
+  @SuppressWarnings("NullAway.Init")
+  public TerminologyConfig() {
+  }
+
   public BioPortal getBioPortal() {
     return bioPortal;
   }

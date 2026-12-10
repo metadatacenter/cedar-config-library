@@ -1,5 +1,6 @@
 package org.metadatacenter.config.environment;
 
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.model.SystemComponent;
 
 import java.util.ArrayList;
@@ -11,10 +12,11 @@ import java.util.Set;
  * What one component's environment actually looks like, variable by variable.
  *
  * <p>This is the fact the boot-time log has always printed and nothing else could read. The log
- * is written once, to the file of whichever service wrote it, and answering "which of the fifteen
- * services is missing the variable" meant opening fifteen files on the box. The same report is
- * built here so that {@link CedarEnvironmentVariableLookup} can log it and the monitoring server
- * can serve it, from one implementation rather than two that agree until they don't.
+ * is written once, to the file of whichever service wrote it, and answering "which service is
+ * missing the variable" meant opening every service log on the box. The same report is built here
+ * so that {@link org.metadatacenter.config.CedarEnvironmentVariableLookup} can log it and the
+ * monitoring server can serve it, from one implementation rather than two that agree until they
+ * don't.
  *
  * <p>Every value that leaves here is already masked. A caller cannot forget to mask, because
  * there is nothing unmasked to forget.
@@ -35,8 +37,8 @@ public final class CedarEnvironmentReport {
      * Declared and optional, and the environment supplied nothing, so the component is running on
      * its own default. Distinct from {@code DECLARED_BUT_UNSET} because the two look identical from
      * the sandbox and mean opposite things: one is a service that could not start, the other is a
-     * tuning knob nobody chose to turn. Reporting the worker's eleven unset log settings as the
-     * first kind would put eleven faults on a page whose job is to make a real one stand out.
+     * tuning knob nobody chose to turn. Reporting the worker's unset log settings as the
+     * first kind would put false faults on a page whose job is to make a real one stand out.
      */
     USING_DEFAULT,
     /** Not declared by this component, so its configuration is built without it. */
@@ -62,7 +64,7 @@ public final class CedarEnvironmentReport {
       VariableState state,
       boolean secure,
       CedarEnvironmentVariableType type,
-      String value,
+      @Nullable String value,
       boolean presentInHostEnvironment) {
   }
 
@@ -89,7 +91,7 @@ public final class CedarEnvironmentReport {
       String sandboxValue = sandbox == null ? null : sandbox.get(name);
 
       VariableState state;
-      String reportedValue;
+      @Nullable String reportedValue;
       if (!isDeclared) {
         state = VariableState.NOT_DECLARED;
         reportedValue = null;

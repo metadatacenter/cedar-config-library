@@ -1,5 +1,7 @@
 package org.metadatacenter.config.environment;
 
+import org.jspecify.annotations.Nullable;
+
 public enum CedarEnvironmentVariable {
 
   CEDAR_VERSION("CEDAR_VERSION"),
@@ -112,7 +114,8 @@ public enum CedarEnvironmentVariable {
       CedarEnvironmentVariableOptional.YES),
 
   // Keycloak the server, as distinct from the event listener CEDAR ships into it. It reads these from
-  // standalone.xml, so nothing in a JVM resolves them and they appear as declarations only.
+  // keycloak.conf and its environment, so nothing in a CEDAR service JVM resolves them and they appear
+  // as declarations only.
   CEDAR_KEYCLOAK_HOST("CEDAR_KEYCLOAK_HOST", CedarEnvironmentVariableOptional.YES),
   CEDAR_KEYCLOAK_HTTP_PORT("CEDAR_KEYCLOAK_HTTP_PORT", CedarEnvironmentVariableType.NUMERIC,
       CedarEnvironmentVariableOptional.YES),
@@ -193,7 +196,7 @@ public enum CedarEnvironmentVariable {
 
   CEDAR_NET_SUBNET("CEDAR_NET_SUBNET", CedarEnvironmentVariableOptional.YES),
 
-  // Read by CedarMicroserviceApplication through System.getenv, with "*" as its default - the same
+  // Read by CedarMicroserviceApplication from the sandbox, with "*" as its default - the same
   // shape as the log aggregation settings, and modelled for the same reason.
   CEDAR_CORS_ALLOWED_ORIGINS("CEDAR_CORS_ALLOWED_ORIGINS", CedarEnvironmentVariableOptional.YES),
 
@@ -382,7 +385,7 @@ public enum CedarEnvironmentVariable {
     return secure == CedarEnvironmentVariableSecure.YES;
   }
 
-  public static CedarEnvironmentVariable forName(String name) {
+  public static @Nullable CedarEnvironmentVariable forName(String name) {
     for (CedarEnvironmentVariable ev : values()) {
       if (ev.getName().equals(name)) {
         return ev;

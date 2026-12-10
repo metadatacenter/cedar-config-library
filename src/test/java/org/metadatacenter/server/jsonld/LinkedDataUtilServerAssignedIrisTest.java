@@ -319,7 +319,7 @@ public class LinkedDataUtilServerAssignedIrisTest {
 
   private static final String ASSIGNED_TERM = PROPERTY_PREFIX + "cccccccc-dddd-eeee-ffff-000000000000";
 
-  /** A template declaring one text field and one element, and the instance's context alongside it. */
+  /** A template declaring a text field for each given child name. */
   private ObjectNode templateDeclaring(String... childNames) throws Exception {
     ObjectNode template = (ObjectNode) mapper.readTree("{\"_ui\":{\"order\":[]},\"properties\":{}}");
     ArrayNodeHelper.setOrder(template, childNames);

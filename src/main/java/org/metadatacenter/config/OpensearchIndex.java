@@ -4,6 +4,10 @@ public class OpensearchIndex {
 
   private String name;
 
+  @SuppressWarnings("NullAway.Init")
+  public OpensearchIndex() {
+  }
+
   public String getName() {
     return name;
   }

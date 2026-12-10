@@ -5,6 +5,10 @@ public class LinkedDataConfig {
 
   private String usersBase;
 
+  @SuppressWarnings("NullAway.Init")
+  public LinkedDataConfig() {
+  }
+
   public String getBase() {
     return base;
   }

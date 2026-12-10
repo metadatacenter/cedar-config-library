@@ -16,6 +16,10 @@ public class KeycloakConfig {
 
   private boolean allowInsecureTls;
 
+  @SuppressWarnings("NullAway.Init")
+  public KeycloakConfig() {
+  }
+
   public String getClientId() {
     return clientId;
   }

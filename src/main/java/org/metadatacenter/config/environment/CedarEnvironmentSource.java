@@ -3,6 +3,7 @@ package org.metadatacenter.config.environment;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The single source of environment variables for the CEDAR configuration stack.
@@ -20,7 +21,7 @@ import java.util.Map;
  */
 public final class CedarEnvironmentSource {
 
-  private static volatile Map<String, String> override;
+  private static volatile @Nullable Map<String, String> override;
 
   private CedarEnvironmentSource() {
   }
@@ -29,7 +30,7 @@ public final class CedarEnvironmentSource {
    * Returns the value of the named variable from the active source: the override if one is
    * installed, the process environment otherwise.
    */
-  public static String get(String name) {
+  public static @Nullable String get(String name) {
     Map<String, String> active = override;
     return active != null ? active.get(name) : System.getenv(name);
   }
@@ -48,7 +49,7 @@ public final class CedarEnvironmentSource {
    * subsequent reads. The map is copied; later changes to the argument have no effect.
    * Passing {@code null} is equivalent to {@link #clearOverride()}.
    */
-  public static void setOverride(Map<String, String> environment) {
+  public static void setOverride(@Nullable Map<String, String> environment) {
     override = environment == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(environment));
   }
 

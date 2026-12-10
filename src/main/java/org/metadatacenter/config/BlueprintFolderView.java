@@ -8,6 +8,10 @@ public class BlueprintFolderView {
 
   private String viewMode;
 
+  @SuppressWarnings("NullAway.Init")
+  public BlueprintFolderView() {
+  }
+
   public String getSortBy() {
     return sortBy;
   }

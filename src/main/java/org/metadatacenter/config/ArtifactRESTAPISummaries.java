@@ -10,6 +10,10 @@ public class ArtifactRESTAPISummaries {
 
   private ArtifactRESTAPISummary instance;
 
+  @SuppressWarnings("NullAway.Init")
+  public ArtifactRESTAPISummaries() {
+  }
+
   public ArtifactRESTAPISummary getField() {
     return field;
   }

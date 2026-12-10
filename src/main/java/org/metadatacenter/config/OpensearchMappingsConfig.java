@@ -8,6 +8,10 @@ public class OpensearchMappingsConfig {
 
   private HashMap<String, Object> doc;
 
+  @SuppressWarnings("NullAway.Init")
+  public OpensearchMappingsConfig() {
+  }
+
   @JsonProperty("_doc")
   public HashMap<String, Object> getDoc() {
     return doc;

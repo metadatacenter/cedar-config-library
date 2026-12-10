@@ -18,6 +18,10 @@ public class BlueprintUserProfile {
 
   private BlueprintUIPreferences uiPreferences;
 
+  @SuppressWarnings("NullAway.Init")
+  public BlueprintUserProfile() {
+  }
+
   public String getScreenNameTemplate() {
     return screenNameTemplate;
   }
