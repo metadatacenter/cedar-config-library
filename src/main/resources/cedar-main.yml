@@ -88,6 +88,10 @@ messagingServer:
     allowPublicKeyRetrieval: "true"
     hibernate.dialect: "org.hibernate.dialect.MySQLDialect"
     hibernate.default_catalog: "${CEDAR_MESSAGING_MYSQL_DB}"
+    # Startup only checks the schema against the mappings unless CEDAR_MYSQL_SCHEMA_ACTION says
+    # otherwise. Hibernate's own default, from hibernate.properties in each service, is `update`, and
+    # this entry overrides it.
+    hibernate.hbm2ddl.auto: "${CEDAR_MYSQL_SCHEMA_ACTION:-validate}"
 
 dbLogging:
   url: "jdbc:mysql://${CEDAR_LOG_MYSQL_HOST}:${CEDAR_LOG_MYSQL_PORT}/${CEDAR_LOG_MYSQL_DB}"
@@ -110,6 +114,7 @@ dbLogging:
     allowPublicKeyRetrieval: "true"
     hibernate.dialect: "org.hibernate.dialect.MySQLDialect"
     hibernate.default_catalog: "${CEDAR_LOG_MYSQL_DB}"
+    hibernate.hbm2ddl.auto: "${CEDAR_MYSQL_SCHEMA_ACTION:-validate}"
     # NOTE: deliberately NOT forcing hibernate.jdbc.time_zone=UTC. The aggregator is self-consistent
     # under serverTimezone above (reads, writes and range-bounds all pass through the same connection
     # tz, so instants and rollups are correct). Forcing UTC would make the connection misread the YEARS

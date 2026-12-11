@@ -274,6 +274,31 @@ assertNotNull(instance);
   }
 
   @Test
+  public void bothRelationalSchemasOnlyValidateUnlessASchemaActionIsSet() {
+    String key = "hibernate.hbm2ddl.auto";
+    CedarConfig unset = getCedarConfig();
+    assertEquals("validate", unset.getMessagingServerConfig().getProperties().get(key));
+    assertEquals("validate", unset.getDBLoggingConfig().getProperties().get(key));
+
+    Map<String, String> environment = new HashMap<>(CedarEnvironmentSource.getAll());
+    environment.put(CedarEnvironmentVariable.CEDAR_MYSQL_SCHEMA_ACTION.getName(), "update");
+    CedarEnvironmentSource.setOverride(environment);
+    CedarConfig development = getCedarConfig();
+    assertEquals("update", development.getMessagingServerConfig().getProperties().get(key));
+    assertEquals("update", development.getDBLoggingConfig().getProperties().get(key));
+  }
+
+  @Test
+  public void theSchemaActionReachesEveryServiceThatOpensARelationalSchema() {
+    for (SystemComponent component : new SystemComponent[]{SystemComponent.SERVER_MESSAGING,
+        SystemComponent.SERVER_MONITOR, SystemComponent.SERVER_WORKER}) {
+      assertTrue(org.metadatacenter.config.environment.CedarConfigEnvironmentDescriptor
+          .getVariableNamesFor(component).contains(CedarEnvironmentVariable.CEDAR_MYSQL_SCHEMA_ACTION),
+          component.name());
+    }
+  }
+
+  @Test
   public void testOpenSearchClientResourceBoundsAreExplicit() {
     OpensearchConfig opensearch = getCedarConfig().getElasticsearchConfig();
 
