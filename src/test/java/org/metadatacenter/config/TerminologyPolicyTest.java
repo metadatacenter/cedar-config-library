@@ -33,6 +33,25 @@ class TerminologyPolicyTest {
   }
 
   @Test
+  void stagingScopeIsIndependentOfDiscoveryAndConstrainedByDiskPolicy() throws IOException {
+    var policy = load("""
+        refresh: {enabled: true}
+        ingestion: {enabled: true, classpathFile: /opt/worker.cp, stageOnly: [HP], maxStagingMiB: 512}
+        """);
+    var ingest = policy.ingestion();
+    assertTrue(ingest.stages("HP"));
+    assertFalse(ingest.stages("hp"));
+    assertFalse(ingest.stages("GO"));
+    assertTrue(policy.scheduleFor("obofoundry", "GO").enabled());
+    assertEquals(512, ingest.maxStagingMiB());
+    assertEquals(4096, ingest.minFreeMiB());
+    assertEquals(7, ingest.abandonedAfterDays());
+    assertFalse(load("ingestion: {stageOnly: [HP]}").ingestion().stages("HP"));
+    assertTrue(load("ingestion: {enabled: true, classpathFile: /opt/worker.cp}").ingestion().stages("GO"));
+    assertThrows(UnsupportedOperationException.class, () -> ingest.stageOnly().clear());
+  }
+
+  @Test
   void globalDisableWinsEvenForAnExplicitlyEnabledOntology() throws IOException {
     var policy = load("ontologyOverrides: {NCIT: {enabled: true}}");
     var schedule = policy.scheduleFor("bioportal", "NCIT");
@@ -63,6 +82,8 @@ class TerminologyPolicyTest {
         () -> TerminologyPolicy.load(missing.toString(), VALIDATOR));
     assertTrue(failure.getMessage().contains(missing.toString()));
     for (String yaml : new String[]{"", "[]", "refresh: {enabld: true}",
+        "ingestion: {stageOnly: [' ']}", "ingestion: {stageOnly: [HP], approvals: {GO: '" + "a".repeat(64) + "'}}",
+        "ingestion: {maxStagingMiB: 0}", "ingestion: {minFreeMiB: -1}", "ingestion: {abandonedAfterDays: 0}",
         "ingestion: {enabled: true}", "ingestion: {approvals: {GO: latest}}",
         "refresh: {enabled: true, enabled: false}", "refresh: {}\n---\nrefresh: {}",
         "refresh: {checkEvery: 0m}", "refresh: {maxConcurrentChecks: 0}",

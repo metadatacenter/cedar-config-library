@@ -19,6 +19,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Set;
 
 /** Immutable policy for upstream release checks. Resolving a policy performs no network or store I/O. */
 public record TerminologyPolicy(
@@ -37,10 +38,20 @@ public record TerminologyPolicy(
 
   public record Ingestion(boolean enabled, @NotNull String classpathFile,
                           @Min(256) int heapMiB, @Min(1) int timeoutMinutes,
+                          Set<@NotBlank String> stageOnly,
+                          @Min(1) int maxStagingMiB, @Min(1) int minFreeMiB,
+                          @Min(1) int abandonedAfterDays,
                           Map<@NotBlank String, @jakarta.validation.constraints.Pattern(regexp = "[a-f0-9]{64}") String> approvals) {
     public Ingestion {
+      stageOnly = Set.copyOf(stageOnly);
       approvals = Map.copyOf(approvals);
+      if (!stageOnly.isEmpty() && !stageOnly.containsAll(approvals.keySet()))
+        throw new IllegalArgumentException("Approval outside stageOnly");
       if (enabled && classpathFile.isBlank()) throw new IllegalArgumentException("Ingestion requires classpathFile");
+    }
+
+    public boolean stages(String acronym) {
+      return enabled && (stageOnly.isEmpty() || stageOnly.contains(acronym));
     }
   }
 

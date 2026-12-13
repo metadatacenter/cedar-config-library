@@ -25,4 +25,9 @@ ingestion:
   classpathFile: ""
   heapMiB: 4096
   timeoutMinutes: 30
+  # Empty permits any routed source when ingestion is enabled. A list limits staging and approvals.
+  stageOnly: []
+  maxStagingMiB: 16384
+  minFreeMiB: 4096
+  abandonedAfterDays: 7
   approvals: {}
