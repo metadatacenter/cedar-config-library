@@ -110,7 +110,15 @@ public class CedarConfig extends Configuration {
   private TestUsers testUsers;
 
   @JsonProperty("terminology")
+  @jakarta.validation.Valid
+  @jakarta.validation.constraints.NotNull
   private TerminologyConfig terminologyConfig;
+
+  private TerminologyPolicy terminologyPolicy;
+
+  public TerminologyPolicy getTerminologyPolicy() {
+    return terminologyPolicy;
+  }
 
   @JsonProperty("cache")
   private CacheConfig cacheConfig;
@@ -131,19 +139,15 @@ public class CedarConfig extends Configuration {
   }
 
   /**
-   * The prefixes of the system properties Dropwizard applies to the two files as overrides. A property
-   * {@code -Dcedar.config.<path>=<value>} sets the entry of cedar-main.yml at that path, and
-   * {@code -Dcedar.search.<path>=<value>} the entry of cedar-search.json. Each file has a prefix of its
-   * own because an override under a shared prefix would reach both files, and every entry of one is
-   * unknown to the other. No other CEDAR property begins with either, so the properties the services
-   * read directly, such as {@code cedar.terminology.*} and {@code cedar.test.*}, are not taken for
-   * configuration entries.
+   * Each file has its own override prefix so a valid entry in one cannot be mistaken for
+   * an unknown property in another. Keep service-owned properties such as cedar.terminology.*
+   * outside these namespaces.
    */
   static final String MAIN_OVERRIDE_PREFIX = "cedar.config";
   static final String SEARCH_OVERRIDE_PREFIX = "cedar.search";
 
   /**
-   * The factory that reads one of the two files. It refuses an entry that binds to no property, whether
+   * The factory for shared configuration files. It refuses an entry that binds to no property, whether
    * the entry is in the file or arrives as an override, so a misspelt or retired entry stops the service
    * at startup instead of configuring nothing.
    */
@@ -180,6 +184,8 @@ public class CedarConfig extends Configuration {
     config.searchSettingsMappingsConfig =
         getSettingsMappingsConfigFromFile(searchSettingsMappingsConfigFileName, validator,
             substitutingSourceProvider);
+
+    config.terminologyPolicy = TerminologyPolicy.load(config.terminologyConfig.getPolicyFile(), validator);
 
     config.linkedDataUtil = new LinkedDataUtil(config.getLinkedDataConfig());
     config.microserviceUrlUtil = new MicroserviceUrlUtil(config.getServers(), config.linkedDataUtil);

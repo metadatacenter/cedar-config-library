@@ -284,6 +284,10 @@ blueprintUserProfile:
 
 #Terminology server configuration
 terminology:
+  # Optional YAML overlay for the packaged cedar-terminology.yml, read at startup.
+  # Set -Dcedar.config.terminology.policyFile=/absolute/path/to/cedar-terminology.yml
+  # on the terminology server to apply deployment-specific settings.
+  policyFile: ""
   bioPortal:
     apiKey: "${CEDAR_BIOPORTAL_API_KEY}"
     basePath: "${CEDAR_BIOPORTAL_REST_BASE}"

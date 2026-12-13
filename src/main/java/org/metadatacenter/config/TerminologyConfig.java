@@ -4,6 +4,12 @@ public class TerminologyConfig {
 
   private BioPortal bioPortal;
   private LocalStoreConfig localStore;
+  @jakarta.validation.constraints.NotNull
+  private String policyFile = "";
+
+  public String getPolicyFile() {
+    return policyFile;
+  }
 
   @SuppressWarnings("NullAway.Init")
   public TerminologyConfig() {
