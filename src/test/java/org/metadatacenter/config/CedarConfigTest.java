@@ -17,6 +17,9 @@ import org.metadatacenter.model.SystemComponent;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.io.TempDir;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -640,6 +643,43 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
       assertTrue(refusal.getMessage().contains("hots"), refusal.getMessage());
     } finally {
       restore(property, previous);
+    }
+  }
+
+  @Test
+  void deploymentPolicyAndJvmOverridesDoNotAffectStoreRoutingOrSearch(@TempDir Path dir) throws Exception {
+    Path overlay = Files.writeString(dir.resolve("policy.yml"), """
+        refresh:
+          enabled: true
+          maxConcurrentChecks: 2
+        providers:
+          bioportal:
+            enabled: false
+        ontologyOverrides:
+          NCIT:
+            enabled: true
+            pollEvery: 12h
+        """);
+    String file = "cedar.config.terminology.policyFile";
+    String checks = "cedar.termPolicy.refresh.maxConcurrentChecks";
+    String oldFile = System.setProperty(file, overlay.toString());
+    String oldChecks = System.setProperty(checks, "1");
+    try {
+      CedarConfig config = CedarConfig.buildForEnvironment(
+          CedarEnvironmentVariableProvider.getFor(SystemComponent.ALL));
+      TerminologyPolicy policy = config.getTerminologyPolicy();
+      assertEquals(1, policy.refresh().maxConcurrentChecks());
+      assertEquals(5, policy.refresh().checkEvery().toMinutes());
+      assertFalse(policy.scheduleFor("bioportal", "HP").enabled());
+      assertEquals(24, policy.scheduleFor("bioportal", "HP").pollEvery().toHours());
+      assertTrue(policy.scheduleFor("bioportal", "NCIT").enabled());
+      assertEquals(12, policy.scheduleFor("bioportal", "NCIT").pollEvery().toHours());
+      assertEquals(30, policy.scheduleFor("getty", "AAT").pollEvery().toDays());
+      assertNotNull(config.getSearchSettingsMappingsConfig().getMappings());
+      assertEquals("", config.getTerminologyConfig().getLocalStore().getCatalogPath());
+    } finally {
+      restore(checks, oldChecks);
+      restore(file, oldFile);
     }
   }
 

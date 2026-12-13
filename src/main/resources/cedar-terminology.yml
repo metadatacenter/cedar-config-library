@@ -1,0 +1,20 @@
+# Refresh policy only. Existing store routing and credentials stay in cedar-main.yml.
+# Intervals describe when to check for new releases, never permission to publish one.
+refresh:
+  enabled: false
+  checkEvery: 5m
+  maxConcurrentChecks: 3
+  pollEvery: 7d
+
+providers:
+  bioportal:
+    pollEvery: 24h
+  github:
+    pollEvery: 24h
+  getty:
+    pollEvery: 30d
+  eionet:
+    pollEvery: 30d
+
+# Exact catalog acronyms. Omitted settings inherit from the source's provider.
+ontologyOverrides: {}
