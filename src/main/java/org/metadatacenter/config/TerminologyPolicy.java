@@ -23,6 +23,7 @@ import java.util.Map;
 /** Immutable policy for upstream release checks. Resolving a policy performs no network or store I/O. */
 public record TerminologyPolicy(
     @Valid @NotNull Refresh refresh,
+    @Valid @NotNull Ingestion ingestion,
     Map<@NotBlank String, @Valid Rule> providers,
     Map<@NotBlank String, @Valid Rule> ontologyOverrides) {
 
@@ -32,6 +33,15 @@ public record TerminologyPolicy(
   public TerminologyPolicy {
     providers = Map.copyOf(providers);
     ontologyOverrides = Map.copyOf(ontologyOverrides);
+  }
+
+  public record Ingestion(boolean enabled, @NotNull String classpathFile,
+                          @Min(256) int heapMiB, @Min(1) int timeoutMinutes,
+                          Map<@NotBlank String, @jakarta.validation.constraints.Pattern(regexp = "[a-f0-9]{64}") String> approvals) {
+    public Ingestion {
+      approvals = Map.copyOf(approvals);
+      if (enabled && classpathFile.isBlank()) throw new IllegalArgumentException("Ingestion requires classpathFile");
+    }
   }
 
   public record Refresh(boolean enabled, @NotNull Duration checkEvery,

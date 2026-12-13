@@ -24,6 +24,7 @@ class TerminologyPolicyTest {
   void packagedPolicyIsDormantAndUsesCatalogProviderNames() {
     TerminologyPolicy policy = TerminologyPolicy.load("", VALIDATOR);
     assertFalse(policy.refresh().enabled());
+    assertFalse(policy.ingestion().enabled());
     assertEquals(3, policy.refresh().maxConcurrentChecks());
     assertEquals(1, policy.scheduleFor("github", "MEDGEN").pollEvery().toDays());
     assertEquals(7, policy.scheduleFor("obofoundry", "GO").pollEvery().toDays());
@@ -62,6 +63,7 @@ class TerminologyPolicyTest {
         () -> TerminologyPolicy.load(missing.toString(), VALIDATOR));
     assertTrue(failure.getMessage().contains(missing.toString()));
     for (String yaml : new String[]{"", "[]", "refresh: {enabld: true}",
+        "ingestion: {enabled: true}", "ingestion: {approvals: {GO: latest}}",
         "refresh: {enabled: true, enabled: false}", "refresh: {}\n---\nrefresh: {}",
         "refresh: {checkEvery: 0m}", "refresh: {maxConcurrentChecks: 0}",
         "refresh: {maxConcurrentChecks: 5}", "providers: {ols: {pollEvery: soon}}",

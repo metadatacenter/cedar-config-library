@@ -1,5 +1,5 @@
-# Refresh policy only. Existing store routing and credentials stay in cedar-main.yml.
-# Intervals describe when to check for new releases, never permission to publish one.
+# Server-managed refresh. Existing store routing and credentials stay in cedar-main.yml.
+# Checking, staging, and approving publication are separate decisions.
 refresh:
   enabled: false
   checkEvery: 5m
@@ -18,3 +18,11 @@ providers:
 
 # Exact catalog acronyms. Omitted settings inherit from the source's provider.
 ontologyOverrides: {}
+
+# Staging runs in a bounded child JVM. Approvals map exact acronyms to reviewed IDs.
+ingestion:
+  enabled: false
+  classpathFile: ""
+  heapMiB: 4096
+  timeoutMinutes: 30
+  approvals: {}
