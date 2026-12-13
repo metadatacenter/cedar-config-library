@@ -6,7 +6,7 @@
 
 `CedarConfig.getTerminologyPolicy()` loads [cedar-terminology.yml](src/main/resources/cedar-terminology.yml)
 alongside `cedar-main.yml` and `cedar-search.json`. Credentials and local store routing remain in
-`cedar-main.yml`. The policy describes release checks only. No scheduler, downloads or catalog
+`cedar-main.yml`. The policy separates release checks, staging and explicit approval. No scheduler, downloads or catalog
 changes run when this configuration loads. The packaged policy disables checks globally.
 
 To supply a partial YAML file, start the terminology JVM with
@@ -38,3 +38,10 @@ wins. In this example NCIT has a 12-hour interval and remains disabled. `refresh
 is the interval for inspecting which sources are due, while `pollEvery` is the interval between
 upstream checks for a source. Durations accept units such as `5m`, `24h` and `7d`.
 The concurrency range of 1–4 matches the existing freshness audit.
+
+The native launcher passes a sibling `cedar-terminology.yml` next to the configured catalog
+to the terminology server when present. An explicit policy path takes precedence.
+`ingestion.enabled` additionally requires a trusted worker classpath file. It enables isolated
+staging. Only an exact per-source ID in `ingestion.approvals` can publish a validated candidate
+on startup. See the [terminology runbook](../cedar-development/ops/TERMINOLOGY-RUNBOOK.md#server-managed-release-checks)
+for the two opt-ins, release checks and local lifecycle test.
