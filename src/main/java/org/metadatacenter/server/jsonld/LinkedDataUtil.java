@@ -63,7 +63,15 @@ public class LinkedDataUtil {
     }
     // Full IRIs retain their existing validation and lookup contract at the calling boundary.
     // In particular, do not reinterpret legacy hosts or arbitrary historical identifier paths.
-    if (value.contains("://")) return value;
+    if (value.contains("://")) {
+      // A local value constraint must never fall through to e.g. the field grant or metadata routes.
+      // Leave all historical identities and other deployments untouched.
+      if (type != CedarResourceType.VALUE_CONSTRAINT
+          && value.startsWith(getLinkedDataPrefix(CedarResourceType.VALUE_CONSTRAINT))) {
+        throw new UnresolvableIdentifierException("A value constraint is not a " + type.getValue());
+      }
+      return value;
+    }
     String typedPrefix = type.getPrefix() + "/";
     if (value.startsWith(typedPrefix)) value = value.substring(typedPrefix.length());
     if (!isShortIdentifier(value)) {
@@ -120,7 +128,7 @@ public class LinkedDataUtil {
   private static boolean isAddressableType(@Nullable CedarResourceType type) {
     return type == CedarResourceType.FOLDER || type == CedarResourceType.TEMPLATE
         || type == CedarResourceType.ELEMENT || type == CedarResourceType.FIELD
-        || type == CedarResourceType.INSTANCE;
+        || type == CedarResourceType.INSTANCE || type == CedarResourceType.VALUE_CONSTRAINT;
   }
 
   public String buildNewLinkedDataId(CedarResourceType resourceType) {

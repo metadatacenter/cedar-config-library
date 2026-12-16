@@ -10,8 +10,14 @@ public class ArtifactRESTAPISummaries {
 
   private ArtifactRESTAPISummary instance;
 
+  private ArtifactRESTAPISummary valueConstraint;
+
   @SuppressWarnings("NullAway.Init")
   public ArtifactRESTAPISummaries() {
+  }
+
+  public ArtifactRESTAPISummary getValueConstraint() {
+    return valueConstraint;
   }
 
   public ArtifactRESTAPISummary getField() {

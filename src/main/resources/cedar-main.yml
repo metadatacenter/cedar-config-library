@@ -65,6 +65,15 @@ artifactServer:
     element: "template-elements"
     template: "templates"
     instance: "template-instances"
+    value-constraint: "value-constraints"
+
+#Standalone value constraints. Services read existing value constraints regardless of these switches.
+#Each write stays off until its milestone is qualified. Enable one with a system property such as
+#-Dcedar.config.valueConstraints.definitionWrites=true. None of them enables creation in a browser.
+valueConstraints:
+  definitionWrites: false
+  bindingWrites: false
+  composition: false
 
 messagingServer:
   url: "jdbc:mysql://${CEDAR_MESSAGING_MYSQL_HOST}:${CEDAR_MESSAGING_MYSQL_PORT}/${CEDAR_MESSAGING_MYSQL_DB}"
@@ -345,6 +354,12 @@ artifactRESTAPI:
         - "@id"
         - "_ui.title"
         - "_ui.description"
+    # A value constraint has no _ui block, so its summary uses the schema.org name and description.
+    valueConstraint:
+      fields:
+        - "@id"
+        - "schema:name"
+        - "schema:description"
 
 categoryRESTAPI:
   pagination:

@@ -354,6 +354,7 @@ public class CedarConfigEnvironmentDescriptor {
     cedarTestUser1Id.add(SystemComponent.SERVER_RESOURCE);
 
     Set<SystemComponent> cedarTestUser2Id = componentsOf(CedarEnvironmentVariable.CEDAR_TEST_USER2_ID);
+    cedarTestUser2Id.add(SystemComponent.SERVER_ARTIFACT);
     cedarTestUser2Id.add(SystemComponent.SERVER_MESSAGING);
     cedarTestUser2Id.add(SystemComponent.SERVER_USER);
     cedarTestUser2Id.add(SystemComponent.SERVER_GROUP);
