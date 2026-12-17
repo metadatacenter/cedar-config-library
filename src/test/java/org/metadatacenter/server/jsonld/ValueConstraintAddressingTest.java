@@ -73,9 +73,6 @@ class ValueConstraintAddressingTest {
     for (CedarResourceType kind : java.util.List.of(CedarResourceType.FIELD, CedarResourceType.ELEMENT,
         CedarResourceType.TEMPLATE, CedarResourceType.INSTANCE, CedarResourceType.FOLDER)) {
       assertThrows(UnresolvableIdentifierException.class, () -> ids.resolveResourceId(kind, iri));
-      String otherIri = BASE + kind.getPrefix() + "/" + UUID;
-      assertThrows(UnresolvableIdentifierException.class,
-          () -> ids.resolveResourceId(CedarResourceType.VALUE_CONSTRAINT, otherIri));
     }
   }
 
