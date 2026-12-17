@@ -96,6 +96,18 @@ class ValueConstraintConfigTest {
     assertTrue(compositionOnly.isComposition());
   }
 
+  @Test
+  void eachWriteCanBeEnabledThroughEnvironmentVariables() {
+    java.util.Map<String, String> env = new java.util.HashMap<>(CedarEnvironmentSource.getAll());
+    env.put("CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES", "true");
+    env.put("CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES", "true");
+    CedarEnvironmentSource.setOverride(env);
+    ValueConstraintFeaturesConfig features = build().getValueConstraintFeatures();
+    assertTrue(features.isDefinitionWrites());
+    assertTrue(features.isBindingWrites());
+    assertFalse(features.isComposition());
+  }
+
   /** A misspelt switch stops the service rather than leaving the write in an unintended state. */
   @Test
   void aMisspeltSwitchIsRefused() {

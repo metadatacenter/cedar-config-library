@@ -7,8 +7,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * switch: services recognize and return existing value constraints whatever these say. Each write stays
  * disabled until its milestone is qualified, and each one is enabled on its own.
  *
- * <p>A value enters the shared configuration file or a {@code cedar.config.valueConstraints.*} system
- * property. None of these switches enables a creation affordance in a browser application.</p>
+ * <p>A value enters through {@code CEDAR_VALUE_CONSTRAINTS_*} environment variables, the shared
+ * configuration file, or a {@code cedar.config.valueConstraints.*} system property. None of these
+ * switches enables a creation affordance in a browser application.</p>
  */
 public class ValueConstraintFeaturesConfig {
 

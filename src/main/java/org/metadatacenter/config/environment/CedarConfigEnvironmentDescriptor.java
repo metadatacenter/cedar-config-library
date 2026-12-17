@@ -585,7 +585,8 @@ public class CedarConfigEnvironmentDescriptor {
     // Declare these optional settings everywhere so numeric defaults are not replaced with zero.
     for (CedarEnvironmentVariable variable : CedarEnvironmentVariable.values()) {
       if (variable.getName().startsWith("CEDAR_RATE_LIMIT_")
-          || variable.getName().startsWith("CEDAR_HTTP_")) {
+          || variable.getName().startsWith("CEDAR_HTTP_")
+          || variable.getName().startsWith("CEDAR_VALUE_CONSTRAINTS_")) {
         componentsOf(variable).addAll(java.util.Arrays.asList(SystemComponent.values()));
       }
     }

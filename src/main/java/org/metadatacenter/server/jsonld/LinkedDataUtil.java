@@ -64,11 +64,20 @@ public class LinkedDataUtil {
     // Full IRIs retain their existing validation and lookup contract at the calling boundary.
     // In particular, do not reinterpret legacy hosts or arbitrary historical identifier paths.
     if (value.contains("://")) {
-      // A local value constraint must never fall through to e.g. the field grant or metadata routes.
+      // A local value constraint must never fall through to e.g. the field grant or metadata routes,
+      // and a local IRI of another resource kind must never resolve under the value-constraint route.
       // Leave all historical identities and other deployments untouched.
       if (type != CedarResourceType.VALUE_CONSTRAINT
           && value.startsWith(getLinkedDataPrefix(CedarResourceType.VALUE_CONSTRAINT))) {
         throw new UnresolvableIdentifierException("A value constraint is not a " + type.getValue());
+      }
+      if (type == CedarResourceType.VALUE_CONSTRAINT) {
+        for (CedarResourceType other : new CedarResourceType[]{CedarResourceType.FOLDER, CedarResourceType.FIELD,
+            CedarResourceType.ELEMENT, CedarResourceType.TEMPLATE, CedarResourceType.INSTANCE}) {
+          if (value.startsWith(getLinkedDataPrefix(other))) {
+            throw new UnresolvableIdentifierException("A " + other.getValue() + " is not a value-constraint");
+          }
+        }
       }
       return value;
     }
