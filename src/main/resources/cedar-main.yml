@@ -68,12 +68,11 @@ artifactServer:
     value-constraint: "value-constraints"
 
 #Standalone value constraints. Services read existing value constraints regardless of these switches.
-#Each write stays off until its milestone is qualified. Enable one via CEDAR_VALUE_CONSTRAINTS_*
-#environment variables or a system property such as -Dcedar.config.valueConstraints.definitionWrites=true.
-#None of them enables creation in a browser.
+#Definition and binding writes are enabled by default and can be disabled as an emergency kill-switch
+#via CEDAR_VALUE_CONSTRAINTS_* environment variables or -Dcedar.config.valueConstraints.* properties.
 valueConstraints:
-  definitionWrites: ${CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES:-false}
-  bindingWrites: ${CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES:-false}
+  definitionWrites: ${CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES:-true}
+  bindingWrites: ${CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES:-true}
   composition: ${CEDAR_VALUE_CONSTRAINTS_COMPOSITION:-false}
 
 messagingServer:

@@ -70,42 +70,43 @@ class ValueConstraintConfigTest {
   }
 
   @Test
-  void everyWriteIsDisabledByDefault() {
+  void definitionAndBindingWritesAreEnabledByDefaultAndCompositionRemainsDisabled() {
     ValueConstraintFeaturesConfig features = build().getValueConstraintFeatures();
 
     assertNotNull(features);
-    assertFalse(features.isDefinitionWrites());
-    assertFalse(features.isBindingWrites());
-    assertFalse(features.isComposition());
-  }
-
-  /** Each write is enabled on its own, so qualifying one milestone enables nothing after it. */
-  @Test
-  void eachWriteIsEnabledIndependently() {
-    System.setProperty(DEFINITION_WRITES, "true");
-    ValueConstraintFeaturesConfig definitionsOnly = build().getValueConstraintFeatures();
-    assertTrue(definitionsOnly.isDefinitionWrites());
-    assertFalse(definitionsOnly.isBindingWrites());
-    assertFalse(definitionsOnly.isComposition());
-
-    System.clearProperty(DEFINITION_WRITES);
-    System.setProperty(COMPOSITION, "true");
-    ValueConstraintFeaturesConfig compositionOnly = build().getValueConstraintFeatures();
-    assertFalse(compositionOnly.isDefinitionWrites());
-    assertFalse(compositionOnly.isBindingWrites());
-    assertTrue(compositionOnly.isComposition());
-  }
-
-  @Test
-  void eachWriteCanBeEnabledThroughEnvironmentVariables() {
-    java.util.Map<String, String> env = new java.util.HashMap<>(CedarEnvironmentSource.getAll());
-    env.put("CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES", "true");
-    env.put("CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES", "true");
-    CedarEnvironmentSource.setOverride(env);
-    ValueConstraintFeaturesConfig features = build().getValueConstraintFeatures();
     assertTrue(features.isDefinitionWrites());
     assertTrue(features.isBindingWrites());
     assertFalse(features.isComposition());
+  }
+
+  /** Each switch can be overridden independently via system properties. */
+  @Test
+  void eachWriteIsConfiguredIndependently() {
+    System.setProperty(DEFINITION_WRITES, "false");
+    ValueConstraintFeaturesConfig definitionsDisabled = build().getValueConstraintFeatures();
+    assertFalse(definitionsDisabled.isDefinitionWrites());
+    assertTrue(definitionsDisabled.isBindingWrites());
+    assertFalse(definitionsDisabled.isComposition());
+
+    System.clearProperty(DEFINITION_WRITES);
+    System.setProperty(COMPOSITION, "true");
+    ValueConstraintFeaturesConfig compositionEnabled = build().getValueConstraintFeatures();
+    assertTrue(compositionEnabled.isDefinitionWrites());
+    assertTrue(compositionEnabled.isBindingWrites());
+    assertTrue(compositionEnabled.isComposition());
+  }
+
+  @Test
+  void eachWriteCanBeConfiguredThroughEnvironmentVariables() {
+    java.util.Map<String, String> env = new java.util.HashMap<>(CedarEnvironmentSource.getAll());
+    env.put("CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES", "false");
+    env.put("CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES", "false");
+    env.put("CEDAR_VALUE_CONSTRAINTS_COMPOSITION", "true");
+    CedarEnvironmentSource.setOverride(env);
+    ValueConstraintFeaturesConfig features = build().getValueConstraintFeatures();
+    assertFalse(features.isDefinitionWrites());
+    assertFalse(features.isBindingWrites());
+    assertTrue(features.isComposition());
   }
 
   /** A misspelt switch stops the service rather than leaving the write in an unintended state. */
