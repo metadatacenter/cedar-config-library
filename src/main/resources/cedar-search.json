@@ -102,7 +102,20 @@
             },
             "parentFolderId": {
               "type": "keyword"
+            },
+            "datatype": {
+              "type": "keyword"
             }
+          }
+        },
+        "booleanTemplate": {
+          "type": "keyword"
+        },
+        "booleanAnswers": {
+          "type": "nested",
+          "properties": {
+            "path": { "type": "keyword" },
+            "values": { "type": "boolean" }
           }
         },
         "infoFields": {

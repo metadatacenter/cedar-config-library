@@ -354,6 +354,7 @@ public class CedarConfigEnvironmentDescriptor {
     cedarTestUser1Id.add(SystemComponent.SERVER_RESOURCE);
 
     Set<SystemComponent> cedarTestUser2Id = componentsOf(CedarEnvironmentVariable.CEDAR_TEST_USER2_ID);
+    cedarTestUser2Id.add(SystemComponent.SERVER_ARTIFACT);
     cedarTestUser2Id.add(SystemComponent.SERVER_MESSAGING);
     cedarTestUser2Id.add(SystemComponent.SERVER_USER);
     cedarTestUser2Id.add(SystemComponent.SERVER_GROUP);
@@ -584,7 +585,8 @@ public class CedarConfigEnvironmentDescriptor {
     // Declare these optional settings everywhere so numeric defaults are not replaced with zero.
     for (CedarEnvironmentVariable variable : CedarEnvironmentVariable.values()) {
       if (variable.getName().startsWith("CEDAR_RATE_LIMIT_")
-          || variable.getName().startsWith("CEDAR_HTTP_")) {
+          || variable.getName().startsWith("CEDAR_HTTP_")
+          || variable.getName().startsWith("CEDAR_VALUE_CONSTRAINTS_")) {
         componentsOf(variable).addAll(java.util.Arrays.asList(SystemComponent.values()));
       }
     }

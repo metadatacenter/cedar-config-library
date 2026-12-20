@@ -65,6 +65,17 @@ artifactServer:
     element: "template-elements"
     template: "templates"
     instance: "template-instances"
+    value-constraint: "value-constraints"
+
+#Standalone value constraints. Services read existing value constraints regardless of these switches.
+#Definition writes, binding writes and composition are enabled by default. Each can be disabled as an
+#emergency kill switch via CEDAR_VALUE_CONSTRAINTS_* environment variables or
+#-Dcedar.config.valueConstraints.* properties. With composition disabled, a definition stating an
+#intersection, a reference operand or an exclusion is refused; flat definitions are still written.
+valueConstraints:
+  definitionWrites: ${CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES:-true}
+  bindingWrites: ${CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES:-true}
+  composition: ${CEDAR_VALUE_CONSTRAINTS_COMPOSITION:-true}
 
 messagingServer:
   url: "jdbc:mysql://${CEDAR_MESSAGING_MYSQL_HOST}:${CEDAR_MESSAGING_MYSQL_PORT}/${CEDAR_MESSAGING_MYSQL_DB}"
@@ -345,6 +356,12 @@ artifactRESTAPI:
         - "@id"
         - "_ui.title"
         - "_ui.description"
+    # A value constraint has no _ui block, so its summary uses the schema.org name and description.
+    valueConstraint:
+      fields:
+        - "@id"
+        - "schema:name"
+        - "schema:description"
 
 categoryRESTAPI:
   pagination:

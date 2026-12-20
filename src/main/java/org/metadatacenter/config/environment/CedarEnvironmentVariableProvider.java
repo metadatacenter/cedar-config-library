@@ -25,10 +25,6 @@ public class CedarEnvironmentVariableProvider {
     for (CedarEnvironmentVariable variable : CedarEnvironmentVariable.values()) {
       if (neededVariables.contains(variable)) {
         String value = CedarEnvironmentSource.get(variable.getName());
-        if (value == null && variable.isBoolean()) {
-          value = "false";
-          log.info("{} is declared by {} but unset, so it defaults to false", variable.getName(), useCase);
-        }
         if (value == null && variable.isOptional()) {
           // Left out rather than entered as null. A null entry is what the lookup refuses to build a
           // configuration from, and an optional variable's whole point is that the component carries
@@ -36,6 +32,10 @@ public class CedarEnvironmentVariableProvider {
           log.debug("{} is declared by {} and unset; the component's own default applies",
               variable.getName(), useCase);
           continue;
+        }
+        if (value == null && variable.isBoolean()) {
+          value = "false";
+          log.info("{} is declared by {} but unset, so it defaults to false", variable.getName(), useCase);
         }
         env.put(variable.getName(), value);
       } else {

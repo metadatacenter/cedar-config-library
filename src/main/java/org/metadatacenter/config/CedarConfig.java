@@ -43,6 +43,13 @@ public class CedarConfig extends Configuration {
 
   public OutboundHttpConfig getOutboundHttp() { return outboundHttp; }
 
+  @JsonProperty("valueConstraints")
+  @jakarta.validation.Valid
+  @jakarta.validation.constraints.NotNull
+  private ValueConstraintFeaturesConfig valueConstraintFeatures = new ValueConstraintFeaturesConfig();
+
+  public ValueConstraintFeaturesConfig getValueConstraintFeatures() { return valueConstraintFeatures; }
+
   @JsonProperty("host")
   private String host;
 
