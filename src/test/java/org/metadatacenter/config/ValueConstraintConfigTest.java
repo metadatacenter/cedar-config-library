@@ -19,9 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The shared configuration names the store of standalone value constraints and keeps every write they
- * introduce disabled until a deployment enables it. The collections of the original artifact types are
- * unchanged.
+ * The shared configuration names the store of standalone value constraints and enables every write they
+ * introduce, each of which a deployment can disable on its own. The collections of the original artifact
+ * types are unchanged.
  */
 class ValueConstraintConfigTest {
 
@@ -70,13 +70,22 @@ class ValueConstraintConfigTest {
   }
 
   @Test
-  void definitionAndBindingWritesAreEnabledByDefaultAndCompositionRemainsDisabled() {
+  void definitionWritesBindingWritesAndCompositionAreEnabledByDefault() {
     ValueConstraintFeaturesConfig features = build().getValueConstraintFeatures();
 
     assertNotNull(features);
     assertTrue(features.isDefinitionWrites());
     assertTrue(features.isBindingWrites());
-    assertFalse(features.isComposition());
+    assertTrue(features.isComposition());
+  }
+
+  /** A configuration that omits the block or a switch gets the same defaults as the shared file. */
+  @Test
+  void anOmittedSwitchKeepsItsDefault() {
+    ValueConstraintFeaturesConfig unconfigured = new ValueConstraintFeaturesConfig();
+    assertTrue(unconfigured.isDefinitionWrites());
+    assertTrue(unconfigured.isBindingWrites());
+    assertTrue(unconfigured.isComposition());
   }
 
   /** Each switch can be overridden independently via system properties. */
@@ -86,14 +95,14 @@ class ValueConstraintConfigTest {
     ValueConstraintFeaturesConfig definitionsDisabled = build().getValueConstraintFeatures();
     assertFalse(definitionsDisabled.isDefinitionWrites());
     assertTrue(definitionsDisabled.isBindingWrites());
-    assertFalse(definitionsDisabled.isComposition());
+    assertTrue(definitionsDisabled.isComposition());
 
     System.clearProperty(DEFINITION_WRITES);
-    System.setProperty(COMPOSITION, "true");
-    ValueConstraintFeaturesConfig compositionEnabled = build().getValueConstraintFeatures();
-    assertTrue(compositionEnabled.isDefinitionWrites());
-    assertTrue(compositionEnabled.isBindingWrites());
-    assertTrue(compositionEnabled.isComposition());
+    System.setProperty(COMPOSITION, "false");
+    ValueConstraintFeaturesConfig compositionDisabled = build().getValueConstraintFeatures();
+    assertTrue(compositionDisabled.isDefinitionWrites());
+    assertTrue(compositionDisabled.isBindingWrites());
+    assertFalse(compositionDisabled.isComposition());
   }
 
   @Test
@@ -101,12 +110,12 @@ class ValueConstraintConfigTest {
     java.util.Map<String, String> env = new java.util.HashMap<>(CedarEnvironmentSource.getAll());
     env.put("CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES", "false");
     env.put("CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES", "false");
-    env.put("CEDAR_VALUE_CONSTRAINTS_COMPOSITION", "true");
+    env.put("CEDAR_VALUE_CONSTRAINTS_COMPOSITION", "false");
     CedarEnvironmentSource.setOverride(env);
     ValueConstraintFeaturesConfig features = build().getValueConstraintFeatures();
     assertFalse(features.isDefinitionWrites());
     assertFalse(features.isBindingWrites());
-    assertTrue(features.isComposition());
+    assertFalse(features.isComposition());
   }
 
   /** A misspelt switch stops the service rather than leaving the write in an unintended state. */

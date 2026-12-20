@@ -102,6 +102,9 @@
             },
             "parentFolderId": {
               "type": "keyword"
+            },
+            "datatype": {
+              "type": "keyword"
             }
           }
         },
