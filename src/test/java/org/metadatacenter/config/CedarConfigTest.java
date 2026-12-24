@@ -683,6 +683,20 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
     }
   }
 
+  @Test
+  void defaultCategoriesLoadWithConfigAndMatchTheCdeRootDefinition() {
+    CedarConfig config = getCedarConfig();
+    DefaultCategoryCatalog catalog = config.getDefaultCategories();
+    assertNotNull(catalog);
+    GraphCategory cdeMain = config.getFolderStructureConfig().getCdeRootCategory();
+    DefaultCategoryCatalog.CategorySeed cdeSeed = catalog.categories().stream()
+        .filter(c -> cdeMain.getIdentifier().equals(c.identifier()))
+        .findFirst()
+        .orElseThrow();
+    assertEquals(cdeMain.getName(), cdeSeed.name());
+    assertEquals(cdeMain.getDescription(), cdeSeed.description());
+  }
+
   private static <T> YamlConfigurationFactory<T> runtimeFactory(Class<T> type) {
     return CedarConfig.configurationFactory(type, Validation.buildDefaultValidatorFactory().getValidator(),
         CedarConfig.MAIN_OVERRIDE_PREFIX);
