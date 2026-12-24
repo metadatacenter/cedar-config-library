@@ -227,8 +227,11 @@ servers:
     httpPort: "${CEDAR_ARTIFACT_HTTP_PORT}"
     adminPort: "${CEDAR_ARTIFACT_ADMIN_PORT}"
     base: "http://${CEDAR_ARTIFACT_SERVER_HOST}:${CEDAR_ARTIFACT_HTTP_PORT}/"
+    # Keep this above the 10 seconds a write may spend on its semantic checks
+    # (SemanticValueVerification.WRITE_LIMIT in the artifact server). Below it, a save can be
+    # reported as failed and still be stored.
     timeouts:
-      responseMillis: ${CEDAR_HTTP_ARTIFACT_RESPONSE_MS:-20000}
+      responseMillis: ${CEDAR_HTTP_ARTIFACT_RESPONSE_MS:-15000}
   terminology:
     httpPort: "${CEDAR_TERMINOLOGY_HTTP_PORT}"
     adminPort: "${CEDAR_TERMINOLOGY_ADMIN_PORT}"

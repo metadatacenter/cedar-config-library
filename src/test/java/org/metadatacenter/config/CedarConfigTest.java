@@ -206,6 +206,10 @@ public class CedarConfigTest {
   public void aHopAndAnAuthorityCarryTheirOwnTimeoutOverride() {
     Map<String, String> env = new HashMap<>(CedarEnvironmentSource.getAll());
     env.keySet().removeIf(k -> k.startsWith("CEDAR_HTTP_"));
+    CedarEnvironmentSource.setOverride(env);
+    assertEquals(15000,
+        getCedarConfig().getServers().getArtifact().getTimeouts().getResponseMillis().orElseThrow());
+
     env.put("CEDAR_HTTP_ARTIFACT_RESPONSE_MS", "45000");
     env.put("CEDAR_HTTP_AUTHORITIES_RESPONSE_MS", "9000");
     CedarEnvironmentSource.setOverride(env);
