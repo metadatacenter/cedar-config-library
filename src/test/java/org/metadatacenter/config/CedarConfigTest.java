@@ -245,6 +245,29 @@ public class CedarConfigTest {
   }
 
   @Test
+  public void theAnonymousAllowanceHasItsOwnMode() {
+    Map<String, String> env = new HashMap<>(CedarEnvironmentSource.getAll());
+    env.keySet().removeIf(k -> k.startsWith("CEDAR_RATE_LIMIT_"));
+    env.put("CEDAR_RATE_LIMIT_MODE", "enforce");
+    CedarEnvironmentSource.setOverride(env);
+    RateLimitConfig.AnonymousPolicy anonymous = getCedarConfig().getRateLimits().getAnonymous();
+    assertEquals("observe", anonymous.getMode(), "enforcing the user quotas must not refuse anonymous callers");
+    assertEquals(900, anonymous.getRequestsPerMinute());
+    assertEquals(15, anonymous.getBurst());
+    assertEquals("open", anonymous.getFailureMode());
+    env.put("CEDAR_RATE_LIMIT_MODE", "observe");
+    env.put("CEDAR_RATE_LIMIT_ANONYMOUS_MODE", "enforce");
+    env.put("CEDAR_RATE_LIMIT_ANONYMOUS_PER_MINUTE", "42");
+    CedarEnvironmentSource.setOverride(env);
+    assertEquals("observe", getCedarConfig().getRateLimits().getMode());
+    assertEquals("enforce", getCedarConfig().getRateLimits().getAnonymous().getMode());
+    assertEquals(42, getCedarConfig().getRateLimits().getAnonymous().getRequestsPerMinute());
+    env.put("CEDAR_RATE_LIMIT_ANONYMOUS_MODE", "enfroce");
+    CedarEnvironmentSource.setOverride(env);
+    assertThrows(CedarConfigurationException.class, this::getCedarConfig);
+  }
+
+  @Test
   public void rateLimitSettingsReachEverySharedConfigurationEnvironment() {
     for (SystemComponent component : SystemComponent.values()) {
       for (CedarEnvironmentVariable variable : CedarEnvironmentVariable.values()) {

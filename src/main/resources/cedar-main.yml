@@ -15,6 +15,13 @@ rateLimits:
     requestsPerMinute: ${CEDAR_RATE_LIMIT_WRITES_PER_MINUTE:-120}
     burst: ${CEDAR_RATE_LIMIT_WRITES_BURST:-10}
     failureMode: "${CEDAR_RATE_LIMIT_WRITES_FAILURE_MODE:-closed}"
+  # One allowance per credential the deployment holds, shared by every caller of the routes that ask for
+  # none. BioPortal answers 429 past 15 requests a second on one key, which these values match.
+  anonymous:
+    mode: "${CEDAR_RATE_LIMIT_ANONYMOUS_MODE:-observe}"
+    requestsPerMinute: ${CEDAR_RATE_LIMIT_ANONYMOUS_PER_MINUTE:-900}
+    burst: ${CEDAR_RATE_LIMIT_ANONYMOUS_BURST:-15}
+    failureMode: "${CEDAR_RATE_LIMIT_ANONYMOUS_FAILURE_MODE:-open}"
 
 host: "${CEDAR_HOST}"
 
