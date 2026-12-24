@@ -192,6 +192,10 @@ folderStructure:
     name: "Root Category"
     description: "CEDAR Root Category"
     identifier: "ROOT-CATEGORY-ID"
+  cdeRootCategory:
+    name: "CDE"
+    description: "Common Data Element classifications"
+    identifier: "CDE-CATEGORY-ID"
   caDSRRootCategory:
     name: "NCI caDSR"
     description: "CDE Categories"
@@ -285,6 +289,9 @@ blueprintUserProfile:
     # Granted per person in Keycloak, next to "normal": MONITOR_READ, and nothing else.
     monitorViewer:
       - "monitorManager"
+    # Granted per person in Keycloak, next to "normal": category administration in the browser.
+    categoryAdmin:
+      - "categoryPrivilegedAdministrator"
   uiPreferences:
     folderView:
       sortBy: "name"
