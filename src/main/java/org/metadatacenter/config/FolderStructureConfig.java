@@ -10,6 +10,8 @@ public class FolderStructureConfig {
 
   private GraphCategory rootCategory;
 
+  private GraphCategory cdeRootCategory;
+
   private GraphCategory caDSRRootCategory;
 
   @SuppressWarnings("NullAway.Init")
@@ -30,6 +32,10 @@ public class FolderStructureConfig {
 
   public GraphCategory getRootCategory() {
     return rootCategory;
+  }
+
+  public GraphCategory getCdeRootCategory() {
+    return cdeRootCategory;
   }
 
   public GraphCategory getCaDSRRootCategory() {
