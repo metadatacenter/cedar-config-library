@@ -567,8 +567,8 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
 
     Map<String, Object> settings = searchSettingsMappingsConfig.getSettings();
     Map<String, Object> index = (Map<String, Object>) settings.get("index");
-    Map<String, Object> analysis = (Map<String, Object>) index.get("analysis");
-    assertNotNull(((Map<String, Object>) analysis.get("normalizer")).get("cedar_search_normalizer"));
+    Map<String, Object> mapping = (Map<String, Object>) index.get("mapping");
+    assertEquals("1000", ((Map<String, Object>) mapping.get("total_fields")).get("limit"));
   }
 
   /**

@@ -1,14 +1,6 @@
 {
   "settings": {
     "index": {
-      "analysis": {
-        "normalizer": {
-          "cedar_search_normalizer": {
-            "type": "custom",
-            "filter": ["lowercase"]
-          }
-        }
-      },
       "mapping": {
         "nested_fields": {
           "limit": "100"
@@ -145,22 +137,6 @@
                   "ignore_malformed": true
                 }
               }
-            }
-          }
-        },
-        "possibleValues": {
-          "properties": {
-            "valueLabels": {
-              "type": "text",
-              "fields": {
-                "keyword": {
-                  "type": "keyword",
-                  "normalizer": "cedar_search_normalizer"
-                }
-              }
-            },
-            "valueConcepts": {
-              "type": "keyword"
             }
           }
         }
