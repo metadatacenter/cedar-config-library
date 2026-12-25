@@ -127,6 +127,12 @@ public class CedarConfig extends Configuration {
     return terminologyPolicy;
   }
 
+  private DefaultCategoryCatalog defaultCategories;
+
+  public DefaultCategoryCatalog getDefaultCategories() {
+    return defaultCategories;
+  }
+
   @JsonProperty("cache")
   private CacheConfig cacheConfig;
 
@@ -193,6 +199,7 @@ public class CedarConfig extends Configuration {
             substitutingSourceProvider);
 
     config.terminologyPolicy = TerminologyPolicy.load(config.terminologyConfig.getPolicyFile(), validator);
+    config.defaultCategories = DefaultCategoryCatalog.loadPackaged();
 
     config.linkedDataUtil = new LinkedDataUtil(config.getLinkedDataConfig());
     config.microserviceUrlUtil = new MicroserviceUrlUtil(config.getServers(), config.linkedDataUtil);

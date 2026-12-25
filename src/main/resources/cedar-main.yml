@@ -15,6 +15,13 @@ rateLimits:
     requestsPerMinute: ${CEDAR_RATE_LIMIT_WRITES_PER_MINUTE:-120}
     burst: ${CEDAR_RATE_LIMIT_WRITES_BURST:-10}
     failureMode: "${CEDAR_RATE_LIMIT_WRITES_FAILURE_MODE:-closed}"
+  # One allowance per credential the deployment holds, shared by every caller of the routes that ask for
+  # none. BioPortal answers 429 past 15 requests a second on one key, which these values match.
+  anonymous:
+    mode: "${CEDAR_RATE_LIMIT_ANONYMOUS_MODE:-observe}"
+    requestsPerMinute: ${CEDAR_RATE_LIMIT_ANONYMOUS_PER_MINUTE:-900}
+    burst: ${CEDAR_RATE_LIMIT_ANONYMOUS_BURST:-15}
+    failureMode: "${CEDAR_RATE_LIMIT_ANONYMOUS_FAILURE_MODE:-open}"
 
 host: "${CEDAR_HOST}"
 
@@ -227,8 +234,11 @@ servers:
     httpPort: "${CEDAR_ARTIFACT_HTTP_PORT}"
     adminPort: "${CEDAR_ARTIFACT_ADMIN_PORT}"
     base: "http://${CEDAR_ARTIFACT_SERVER_HOST}:${CEDAR_ARTIFACT_HTTP_PORT}/"
+    # Keep this above the 10 seconds a write may spend on its semantic checks
+    # (SemanticValueVerification.WRITE_LIMIT in the artifact server). Below it, a save can be
+    # reported as failed and still be stored.
     timeouts:
-      responseMillis: ${CEDAR_HTTP_ARTIFACT_RESPONSE_MS:-20000}
+      responseMillis: ${CEDAR_HTTP_ARTIFACT_RESPONSE_MS:-15000}
   terminology:
     httpPort: "${CEDAR_TERMINOLOGY_HTTP_PORT}"
     adminPort: "${CEDAR_TERMINOLOGY_ADMIN_PORT}"

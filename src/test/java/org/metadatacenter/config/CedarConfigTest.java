@@ -206,6 +206,10 @@ public class CedarConfigTest {
   public void aHopAndAnAuthorityCarryTheirOwnTimeoutOverride() {
     Map<String, String> env = new HashMap<>(CedarEnvironmentSource.getAll());
     env.keySet().removeIf(k -> k.startsWith("CEDAR_HTTP_"));
+    CedarEnvironmentSource.setOverride(env);
+    assertEquals(15000,
+        getCedarConfig().getServers().getArtifact().getTimeouts().getResponseMillis().orElseThrow());
+
     env.put("CEDAR_HTTP_ARTIFACT_RESPONSE_MS", "45000");
     env.put("CEDAR_HTTP_AUTHORITIES_RESPONSE_MS", "9000");
     CedarEnvironmentSource.setOverride(env);
@@ -236,6 +240,29 @@ public class CedarConfigTest {
     assertThrows(CedarConfigurationException.class, this::getCedarConfig);
     env.put("CEDAR_RATE_LIMIT_READS_BURST", "4");
     env.put("CEDAR_RATE_LIMIT_MODE", "enfroce");
+    CedarEnvironmentSource.setOverride(env);
+    assertThrows(CedarConfigurationException.class, this::getCedarConfig);
+  }
+
+  @Test
+  public void theAnonymousAllowanceHasItsOwnMode() {
+    Map<String, String> env = new HashMap<>(CedarEnvironmentSource.getAll());
+    env.keySet().removeIf(k -> k.startsWith("CEDAR_RATE_LIMIT_"));
+    env.put("CEDAR_RATE_LIMIT_MODE", "enforce");
+    CedarEnvironmentSource.setOverride(env);
+    RateLimitConfig.AnonymousPolicy anonymous = getCedarConfig().getRateLimits().getAnonymous();
+    assertEquals("observe", anonymous.getMode(), "enforcing the user quotas must not refuse anonymous callers");
+    assertEquals(900, anonymous.getRequestsPerMinute());
+    assertEquals(15, anonymous.getBurst());
+    assertEquals("open", anonymous.getFailureMode());
+    env.put("CEDAR_RATE_LIMIT_MODE", "observe");
+    env.put("CEDAR_RATE_LIMIT_ANONYMOUS_MODE", "enforce");
+    env.put("CEDAR_RATE_LIMIT_ANONYMOUS_PER_MINUTE", "42");
+    CedarEnvironmentSource.setOverride(env);
+    assertEquals("observe", getCedarConfig().getRateLimits().getMode());
+    assertEquals("enforce", getCedarConfig().getRateLimits().getAnonymous().getMode());
+    assertEquals(42, getCedarConfig().getRateLimits().getAnonymous().getRequestsPerMinute());
+    env.put("CEDAR_RATE_LIMIT_ANONYMOUS_MODE", "enfroce");
     CedarEnvironmentSource.setOverride(env);
     assertThrows(CedarConfigurationException.class, this::getCedarConfig);
   }
@@ -681,6 +708,20 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
       restore(checks, oldChecks);
       restore(file, oldFile);
     }
+  }
+
+  @Test
+  void defaultCategoriesLoadWithConfigAndMatchTheCdeRootDefinition() {
+    CedarConfig config = getCedarConfig();
+    DefaultCategoryCatalog catalog = config.getDefaultCategories();
+    assertNotNull(catalog);
+    GraphCategory cdeMain = config.getFolderStructureConfig().getCdeRootCategory();
+    DefaultCategoryCatalog.CategorySeed cdeSeed = catalog.categories().stream()
+        .filter(c -> cdeMain.getIdentifier().equals(c.identifier()))
+        .findFirst()
+        .orElseThrow();
+    assertEquals(cdeMain.getName(), cdeSeed.name());
+    assertEquals(cdeMain.getDescription(), cdeSeed.description());
   }
 
   private static <T> YamlConfigurationFactory<T> runtimeFactory(Class<T> type) {
