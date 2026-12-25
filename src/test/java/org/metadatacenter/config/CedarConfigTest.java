@@ -79,8 +79,6 @@ public class CedarConfigTest {
     env.put(CedarEnvironmentVariable.CEDAR_LOG_MYSQL_USER.getName(), "cedar_log_user");
     env.put(CedarEnvironmentVariable.CEDAR_LOG_MYSQL_PASSWORD.getName(), "cedar_log_password");
 
-    env.put(CedarEnvironmentVariable.CEDAR_CADSR_ONTOLOGIES_FOLDER.getName(), "/home/cedar/cadsr-ontologies");
-
     env.put(CedarEnvironmentVariable.CEDAR_DATACITE_REPOSITORY_ID.getName(), "dataCiteRepositoryId");
     env.put(CedarEnvironmentVariable.CEDAR_DATACITE_REPOSITORY_PASSWORD.getName(), "dataCiteRepositoryPassword");
     env.put(CedarEnvironmentVariable.CEDAR_DATACITE_REPOSITORY_PREFIX.getName(), "10.5072");

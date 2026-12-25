@@ -84,9 +84,6 @@ public class CedarConfigEnvironmentDescriptor {
     // all the microservices
     cedarHost.addAll(allMicroservices);
 
-    Set<SystemComponent> nciCADSRValueSetsOntologyFilePath = componentsOf(CedarEnvironmentVariable.CEDAR_CADSR_ONTOLOGIES_FOLDER);
-    nciCADSRValueSetsOntologyFilePath.add(SystemComponent.SERVER_RESOURCE);
-
     Set<SystemComponent> cedarBioportalApiKey = componentsOf(CedarEnvironmentVariable.CEDAR_BIOPORTAL_API_KEY);
     cedarBioportalApiKey.add(SystemComponent.SERVER_TERMINOLOGY);
 
