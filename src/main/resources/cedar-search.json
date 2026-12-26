@@ -1,6 +1,14 @@
 {
   "settings": {
     "index": {
+      "analysis": {
+        "normalizer": {
+          "cedar_search_normalizer": {
+            "type": "custom",
+            "filter": ["lowercase"]
+          }
+        }
+      },
       "mapping": {
         "nested_fields": {
           "limit": "100"
@@ -82,6 +90,7 @@
             },
             "schema:name": {
               "type": "keyword",
+              "ignore_above": 8191,
               "fields": {
                 "raw": {
                   "type": "text",
@@ -90,7 +99,8 @@
               }
             },
             "schema:description": {
-              "type": "keyword"
+              "type": "keyword",
+              "ignore_above": 8191
             },
             "parentFolderId": {
               "type": "keyword"
@@ -123,7 +133,8 @@
               "type": "keyword"
             },
             "fieldValueUri": {
-              "type": "keyword"
+              "type": "keyword",
+              "ignore_above": 8191
             },
             "fieldValue": {
               "type": "text",
@@ -137,6 +148,24 @@
                   "ignore_malformed": true
                 }
               }
+            }
+          }
+        },
+        "possibleValues": {
+          "properties": {
+            "valueLabels": {
+              "type": "text",
+              "fields": {
+                "keyword": {
+                  "type": "keyword",
+                  "normalizer": "cedar_search_normalizer",
+                  "ignore_above": 8191
+                }
+              }
+            },
+            "valueConcepts": {
+              "type": "keyword",
+              "ignore_above": 8191
             }
           }
         }

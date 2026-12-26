@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.io.TempDir;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -569,6 +570,30 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
     Map<String, Object> index = (Map<String, Object>) settings.get("index");
     Map<String, Object> mapping = (Map<String, Object>) index.get("mapping");
     assertEquals("1000", ((Map<String, Object>) mapping.get("total_fields")).get("limit"));
+    Map<String, Object> analysis = (Map<String, Object>) index.get("analysis");
+    assertNotNull(((Map<String, Object>) analysis.get("normalizer")).get("cedar_search_normalizer"));
+  }
+
+  /**
+   * Lucene refuses a term longer than 32,766 bytes, and with it the whole document. An artifact with a longer
+   * description could then never be found. Every keyword that holds text a user writes skips a longer value
+   * instead: 8,191 characters fit whatever their encoding. The text itself stays searchable in summaryText.
+   */
+  @Test
+  public void noTextAUserWritesCanKeepADocumentOutOfTheIndex() throws Exception {
+    Map<String, Object> properties = (Map<String, Object>) getCedarConfig()
+        .getSearchSettingsMappingsConfig().getMappings().getDoc().get("properties");
+    for (String path : List.of("info/schema:name", "info/schema:description", "infoFields/fieldValueUri",
+        "possibleValues/valueLabels", "possibleValues/valueConcepts")) {
+      String[] steps = path.split("/");
+      Map<String, Object> inner = (Map<String, Object>) ((Map<String, Object>) properties.get(steps[0])).get("properties");
+      Map<String, Object> field = (Map<String, Object>) inner.get(steps[1]);
+      if ("text".equals(field.get("type"))) {
+        field = (Map<String, Object>) ((Map<String, Object>) field.get("fields")).get("keyword");
+      }
+      assertEquals("keyword", field.get("type"), path);
+      assertEquals(8191, field.get("ignore_above"), path);
+    }
   }
 
   /**
