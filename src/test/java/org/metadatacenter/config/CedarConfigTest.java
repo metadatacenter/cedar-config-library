@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.io.TempDir;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -597,6 +598,46 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
   }
 
   /**
+   * A person who types "etude" expects to find "Étude", and expects the names beginning with É among those beginning
+   * with E. Every text a search reads, and the name a list sorts by, therefore drops case and accents.
+   */
+  @Test
+  public void everySearchedTextAndTheSortedNameIgnoreCaseAndAccents() throws Exception {
+    OpensearchSettingsMappingsConfig config = getCedarConfig().getSearchSettingsMappingsConfig();
+    Map<String, Object> analysis = (Map<String, Object>) ((Map<String, Object>) config.getSettings().get("index")).get("analysis");
+    for (String kind : List.of("analyzer", "normalizer")) {
+      Map<String, Object> definition = (Map<String, Object>) ((Map<String, Object>) analysis.get(kind))
+          .get(kind.equals("analyzer") ? "cedar_search_text" : "cedar_search_normalizer");
+      assertEquals(List.of("lowercase", "asciifolding"), definition.get("filter"), kind);
+      assertEquals(List.of("cedar_accent_marks"), definition.get("char_filter"), kind);
+    }
+    Map<String, Object> properties = (Map<String, Object>) config.getMappings().getDoc().get("properties");
+    List<String> otherwise = new ArrayList<>();
+    collectTextFields("", properties, otherwise);
+    assertEquals(List.of(), otherwise);
+    Map<String, Object> name = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) properties.get("info"))
+        .get("properties")).get("schema:name");
+    Map<String, Object> sort = (Map<String, Object>) ((Map<String, Object>) name.get("fields")).get("sort");
+    assertEquals("cedar_search_normalizer", sort.get("normalizer"));
+  }
+
+  /** The indexed text fields that the shared analyzer does not read. */
+  private static void collectTextFields(String path, Map<String, Object> fields, List<String> otherwise) {
+    fields.forEach((name, value) -> {
+      Map<String, Object> field = (Map<String, Object>) value;
+      if ("text".equals(field.get("type")) && !Boolean.FALSE.equals(field.get("index"))
+          && !"cedar_search_text".equals(field.get("analyzer"))) {
+        otherwise.add(path + name);
+      }
+      for (String inner : List.of("properties", "fields")) {
+        if (field.get(inner) instanceof Map<?, ?> nested) {
+          collectTextFields(path + name + ".", (Map<String, Object>) nested, otherwise);
+        }
+      }
+    });
+  }
+
+  /**
    * Search reads the summary only through summaryText.raw. Analyzing the parent property as well
    * multiplied the cost of writing a field with a long description many times over, for terms no
    * query read, so the parent is kept in the source and left out of the index.
@@ -609,7 +650,7 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
     assertEquals(Boolean.FALSE, summary.get("index"));
     Map<String, Object> raw = (Map<String, Object>) ((Map<String, Object>) summary.get("fields")).get("raw");
     assertEquals("text", raw.get("type"));
-    assertEquals("standard", raw.get("analyzer"));
+    assertEquals("cedar_search_text", raw.get("analyzer"));
   }
 
   /**

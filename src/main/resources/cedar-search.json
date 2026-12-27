@@ -2,10 +2,26 @@
   "settings": {
     "index": {
       "analysis": {
+        "char_filter": {
+          "cedar_accent_marks": {
+            "type": "pattern_replace",
+            "pattern": "[\\u0300-\\u036F]",
+            "replacement": ""
+          }
+        },
+        "analyzer": {
+          "cedar_search_text": {
+            "type": "custom",
+            "char_filter": ["cedar_accent_marks"],
+            "tokenizer": "standard",
+            "filter": ["lowercase", "asciifolding"]
+          }
+        },
         "normalizer": {
           "cedar_search_normalizer": {
             "type": "custom",
-            "filter": ["lowercase"]
+            "char_filter": ["cedar_accent_marks"],
+            "filter": ["lowercase", "asciifolding"]
           }
         }
       },
@@ -31,7 +47,7 @@
           "fields": {
             "raw": {
               "type": "text",
-              "analyzer": "standard"
+              "analyzer": "cedar_search_text"
             }
           }
         },
@@ -94,7 +110,12 @@
               "fields": {
                 "raw": {
                   "type": "text",
-                  "analyzer": "standard"
+                  "analyzer": "cedar_search_text"
+                },
+                "sort": {
+                  "type": "keyword",
+                  "normalizer": "cedar_search_normalizer",
+                  "ignore_above": 8191
                 }
               }
             },
@@ -124,10 +145,12 @@
           "type": "nested",
           "properties": {
             "fieldName": {
-              "type": "text"
+              "type": "text",
+              "analyzer": "cedar_search_text"
             },
             "fieldPrefLabel": {
-              "type": "text"
+              "type": "text",
+              "analyzer": "cedar_search_text"
             },
             "fieldPath": {
               "type": "keyword"
@@ -138,6 +161,7 @@
             },
             "fieldValue": {
               "type": "text",
+              "analyzer": "cedar_search_text",
               "fields": {
                 "numeric": {
                   "type": "double",
@@ -155,6 +179,7 @@
           "properties": {
             "valueLabels": {
               "type": "text",
+              "analyzer": "cedar_search_text",
               "fields": {
                 "keyword": {
                   "type": "keyword",
