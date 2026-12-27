@@ -259,7 +259,7 @@ public class LinkedDataUtil {
     Iterator<Map.Entry<String, JsonNode>> fieldsIterator = holder.fields();
     while (fieldsIterator.hasNext()) {
       Map.Entry<String, JsonNode> field = fieldsIterator.next();
-      if (!isAttributeValueField(field.getValue())) {
+      if (!isAttributeValueField(field)) {
         continue;
       }
       ArrayNode attributeNames = (ArrayNode) field.getValue();
@@ -280,7 +280,10 @@ public class LinkedDataUtil {
   }
 
   /** An attribute-value field is written as the list of attribute names it holds. */
-  private boolean isAttributeValueField(JsonNode value) {
+  private boolean isAttributeValueField(Map.Entry<String, JsonNode> field) {
+    // JSON-LD keywords such as @type can also contain a list of strings.
+    if (field.getKey().startsWith("@")) return false;
+    JsonNode value = field.getValue();
     if (!value.isArray() || value.isEmpty()) {
       return false;
     }
@@ -367,7 +370,7 @@ public class LinkedDataUtil {
     Iterator<Map.Entry<String, JsonNode>> fieldsIterator = node.fields();
     while (fieldsIterator.hasNext()) {
       Map.Entry<String, JsonNode> field = fieldsIterator.next();
-      if (isAttributeValueField(field.getValue())) {
+      if (isAttributeValueField(field)) {
         field.getValue().forEach(name -> names.add(name.asText()));
       }
     }
