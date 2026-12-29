@@ -2,10 +2,26 @@
   "settings": {
     "index": {
       "analysis": {
+        "char_filter": {
+          "cedar_accent_marks": {
+            "type": "pattern_replace",
+            "pattern": "[\\u0300-\\u036F]",
+            "replacement": ""
+          }
+        },
+        "analyzer": {
+          "cedar_search_text": {
+            "type": "custom",
+            "char_filter": ["cedar_accent_marks"],
+            "tokenizer": "standard",
+            "filter": ["lowercase", "asciifolding"]
+          }
+        },
         "normalizer": {
           "cedar_search_normalizer": {
             "type": "custom",
-            "filter": ["lowercase"]
+            "char_filter": ["cedar_accent_marks"],
+            "filter": ["lowercase", "asciifolding"]
           }
         }
       },
@@ -31,7 +47,7 @@
           "fields": {
             "raw": {
               "type": "text",
-              "analyzer": "standard"
+              "analyzer": "cedar_search_text"
             }
           }
         },
@@ -90,15 +106,22 @@
             },
             "schema:name": {
               "type": "keyword",
+              "ignore_above": 8191,
               "fields": {
                 "raw": {
                   "type": "text",
-                  "analyzer": "standard"
+                  "analyzer": "cedar_search_text"
+                },
+                "sort": {
+                  "type": "keyword",
+                  "normalizer": "cedar_search_normalizer",
+                  "ignore_above": 8191
                 }
               }
             },
             "schema:description": {
-              "type": "keyword"
+              "type": "keyword",
+              "ignore_above": 8191
             },
             "parentFolderId": {
               "type": "keyword"
@@ -122,19 +145,23 @@
           "type": "nested",
           "properties": {
             "fieldName": {
-              "type": "text"
+              "type": "text",
+              "analyzer": "cedar_search_text"
             },
             "fieldPrefLabel": {
-              "type": "text"
+              "type": "text",
+              "analyzer": "cedar_search_text"
             },
             "fieldPath": {
               "type": "keyword"
             },
             "fieldValueUri": {
-              "type": "keyword"
+              "type": "keyword",
+              "ignore_above": 8191
             },
             "fieldValue": {
               "type": "text",
+              "analyzer": "cedar_search_text",
               "fields": {
                 "numeric": {
                   "type": "double",
@@ -152,15 +179,44 @@
           "properties": {
             "valueLabels": {
               "type": "text",
+              "analyzer": "cedar_search_text",
               "fields": {
                 "keyword": {
                   "type": "keyword",
-                  "normalizer": "cedar_search_normalizer"
+                  "normalizer": "cedar_search_normalizer",
+                  "ignore_above": 8191
                 }
               }
             },
+            "valueSynonyms": {
+              "type": "text",
+              "analyzer": "cedar_search_text",
+              "fields": {
+                "keyword": {
+                  "type": "keyword",
+                  "normalizer": "cedar_search_normalizer",
+                  "ignore_above": 8191
+                }
+              }
+            },
+            "valueCodes": {
+              "type": "keyword",
+              "normalizer": "cedar_search_normalizer",
+              "ignore_above": 8191
+            },
             "valueConcepts": {
-              "type": "keyword"
+              "type": "keyword",
+              "ignore_above": 8191,
+              "fields": {
+                "normalized": {
+                  "type": "keyword",
+                  "normalizer": "cedar_search_normalizer",
+                  "ignore_above": 8191
+                }
+              }
+            },
+            "valueCount": {
+              "type": "integer"
             }
           }
         }

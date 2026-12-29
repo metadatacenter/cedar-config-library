@@ -20,7 +20,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.io.TempDir;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -78,8 +80,6 @@ public class CedarConfigTest {
     env.put(CedarEnvironmentVariable.CEDAR_LOG_MYSQL_DB.getName(), "cedar_log");
     env.put(CedarEnvironmentVariable.CEDAR_LOG_MYSQL_USER.getName(), "cedar_log_user");
     env.put(CedarEnvironmentVariable.CEDAR_LOG_MYSQL_PASSWORD.getName(), "cedar_log_password");
-
-    env.put(CedarEnvironmentVariable.CEDAR_CADSR_ONTOLOGIES_FOLDER.getName(), "/home/cedar/cadsr-ontologies");
 
     env.put(CedarEnvironmentVariable.CEDAR_DATACITE_REPOSITORY_ID.getName(), "dataCiteRepositoryId");
     env.put(CedarEnvironmentVariable.CEDAR_DATACITE_REPOSITORY_PASSWORD.getName(), "dataCiteRepositoryPassword");
@@ -569,8 +569,82 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
 
     Map<String, Object> settings = searchSettingsMappingsConfig.getSettings();
     Map<String, Object> index = (Map<String, Object>) settings.get("index");
+    Map<String, Object> mapping = (Map<String, Object>) index.get("mapping");
+    assertEquals("1000", ((Map<String, Object>) mapping.get("total_fields")).get("limit"));
     Map<String, Object> analysis = (Map<String, Object>) index.get("analysis");
     assertNotNull(((Map<String, Object>) analysis.get("normalizer")).get("cedar_search_normalizer"));
+  }
+
+  /**
+   * Lucene refuses a term longer than 32,766 bytes, and with it the whole document. An artifact with a longer
+   * description could then never be found. Every keyword that holds text a user writes skips a longer value
+   * instead: 8,191 characters fit whatever their encoding. The text itself stays searchable in summaryText.
+   */
+  @Test
+  public void noTextAUserWritesCanKeepADocumentOutOfTheIndex() throws Exception {
+    Map<String, Object> properties = (Map<String, Object>) getCedarConfig()
+        .getSearchSettingsMappingsConfig().getMappings().getDoc().get("properties");
+    for (String path : List.of("info/schema:name", "info/schema:description", "infoFields/fieldValueUri",
+        "possibleValues/valueLabels", "possibleValues/valueSynonyms", "possibleValues/valueCodes",
+        "possibleValues/valueConcepts")) {
+      String[] steps = path.split("/");
+      Map<String, Object> inner = (Map<String, Object>) ((Map<String, Object>) properties.get(steps[0])).get("properties");
+      Map<String, Object> field = (Map<String, Object>) inner.get(steps[1]);
+      if ("text".equals(field.get("type"))) {
+        field = (Map<String, Object>) ((Map<String, Object>) field.get("fields")).get("keyword");
+      }
+      assertEquals("keyword", field.get("type"), path);
+      assertEquals(8191, field.get("ignore_above"), path);
+    }
+    Map<String, Object> possibleValues = (Map<String, Object>) ((Map<String, Object>) properties.get("possibleValues"))
+        .get("properties");
+    Map<String, Object> normalizedConcepts = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>)
+        possibleValues.get("valueConcepts")).get("fields")).get("normalized");
+    assertEquals("keyword", normalizedConcepts.get("type"));
+    assertEquals("cedar_search_normalizer", normalizedConcepts.get("normalizer"));
+    assertEquals(8191, normalizedConcepts.get("ignore_above"));
+    Map<String, Object> valueCount = (Map<String, Object>) possibleValues.get("valueCount");
+    assertEquals("integer", valueCount.get("type"));
+  }
+
+  /**
+   * A person who types "etude" expects to find "Étude", and expects the names beginning with É among those beginning
+   * with E. Every text a search reads, and the name a list sorts by, therefore drops case and accents.
+   */
+  @Test
+  public void everySearchedTextAndTheSortedNameIgnoreCaseAndAccents() throws Exception {
+    OpensearchSettingsMappingsConfig config = getCedarConfig().getSearchSettingsMappingsConfig();
+    Map<String, Object> analysis = (Map<String, Object>) ((Map<String, Object>) config.getSettings().get("index")).get("analysis");
+    for (String kind : List.of("analyzer", "normalizer")) {
+      Map<String, Object> definition = (Map<String, Object>) ((Map<String, Object>) analysis.get(kind))
+          .get(kind.equals("analyzer") ? "cedar_search_text" : "cedar_search_normalizer");
+      assertEquals(List.of("lowercase", "asciifolding"), definition.get("filter"), kind);
+      assertEquals(List.of("cedar_accent_marks"), definition.get("char_filter"), kind);
+    }
+    Map<String, Object> properties = (Map<String, Object>) config.getMappings().getDoc().get("properties");
+    List<String> otherwise = new ArrayList<>();
+    collectTextFields("", properties, otherwise);
+    assertEquals(List.of(), otherwise);
+    Map<String, Object> name = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>) properties.get("info"))
+        .get("properties")).get("schema:name");
+    Map<String, Object> sort = (Map<String, Object>) ((Map<String, Object>) name.get("fields")).get("sort");
+    assertEquals("cedar_search_normalizer", sort.get("normalizer"));
+  }
+
+  /** The indexed text fields that the shared analyzer does not read. */
+  private static void collectTextFields(String path, Map<String, Object> fields, List<String> otherwise) {
+    fields.forEach((name, value) -> {
+      Map<String, Object> field = (Map<String, Object>) value;
+      if ("text".equals(field.get("type")) && !Boolean.FALSE.equals(field.get("index"))
+          && !"cedar_search_text".equals(field.get("analyzer"))) {
+        otherwise.add(path + name);
+      }
+      for (String inner : List.of("properties", "fields")) {
+        if (field.get(inner) instanceof Map<?, ?> nested) {
+          collectTextFields(path + name + ".", (Map<String, Object>) nested, otherwise);
+        }
+      }
+    });
   }
 
   /**
@@ -586,7 +660,7 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
     assertEquals(Boolean.FALSE, summary.get("index"));
     Map<String, Object> raw = (Map<String, Object>) ((Map<String, Object>) summary.get("fields")).get("raw");
     assertEquals("text", raw.get("type"));
-    assertEquals("standard", raw.get("analyzer"));
+    assertEquals("cedar_search_text", raw.get("analyzer"));
   }
 
   /**

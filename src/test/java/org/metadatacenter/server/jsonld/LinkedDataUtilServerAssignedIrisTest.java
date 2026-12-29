@@ -59,6 +59,27 @@ public class LinkedDataUtilServerAssignedIrisTest {
     return instance;
   }
 
+  @Test public void typeArraysNeitherMintNorKeepAttributeIris() throws Exception {
+    ObjectNode instance = (ObjectNode) mapper.readTree("""
+      {"@context":{}, "@type":["urn:A","urn:B"], "Extras":["Color"], "Color":{"@value":"red"},
+       "Study":[{"@context":{}, "@type":["urn:C","urn:D"], "Extras":["Size"], "Size":{"@value":"L"}}]}
+      """);
+    JsonNode types = instance.get("@type").deepCopy();
+    linkedDataUtil.addAttributeValuePropertyIris(instance, CedarResourceType.INSTANCE);
+    ObjectNode context = (ObjectNode) instance.get("@context");
+    JsonNode nested = instance.at("/Study/0/@context");
+    assertEquals(1, context.size());
+    assertEquals(1, nested.size());
+    assertTrue(context.get("Color").asText().startsWith(PROPERTY_PREFIX));
+    assertTrue(nested.get("Size").asText().startsWith(PROPERTY_PREFIX));
+
+    context.put("urn:A", PROPERTY_PREFIX + "obsolete");
+    linkedDataUtil.pruneOrphanPropertyIris(instance, mapper.readTree("{\"properties\":{}}"), CedarResourceType.INSTANCE);
+    assertEquals(types, instance.get("@type"));
+    assertFalse(context.has("urn:A"));
+    assertTrue(context.has("Color"));
+  }
+
   private ObjectNode fill(ObjectNode instance) {
     linkedDataUtil.addElementInstanceIds(instance, CedarResourceType.INSTANCE);
     return (ObjectNode) instance.get("An Element");
