@@ -585,7 +585,8 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
     Map<String, Object> properties = (Map<String, Object>) getCedarConfig()
         .getSearchSettingsMappingsConfig().getMappings().getDoc().get("properties");
     for (String path : List.of("info/schema:name", "info/schema:description", "infoFields/fieldValueUri",
-        "possibleValues/valueLabels", "possibleValues/valueConcepts")) {
+        "possibleValues/valueLabels", "possibleValues/valueSynonyms", "possibleValues/valueCodes",
+        "possibleValues/valueConcepts")) {
       String[] steps = path.split("/");
       Map<String, Object> inner = (Map<String, Object>) ((Map<String, Object>) properties.get(steps[0])).get("properties");
       Map<String, Object> field = (Map<String, Object>) inner.get(steps[1]);
@@ -595,6 +596,15 @@ assertNotNull(searchSettingsMappingsConfig.getMappings().getDoc());
       assertEquals("keyword", field.get("type"), path);
       assertEquals(8191, field.get("ignore_above"), path);
     }
+    Map<String, Object> possibleValues = (Map<String, Object>) ((Map<String, Object>) properties.get("possibleValues"))
+        .get("properties");
+    Map<String, Object> normalizedConcepts = (Map<String, Object>) ((Map<String, Object>) ((Map<String, Object>)
+        possibleValues.get("valueConcepts")).get("fields")).get("normalized");
+    assertEquals("keyword", normalizedConcepts.get("type"));
+    assertEquals("cedar_search_normalizer", normalizedConcepts.get("normalizer"));
+    assertEquals(8191, normalizedConcepts.get("ignore_above"));
+    Map<String, Object> valueCount = (Map<String, Object>) possibleValues.get("valueCount");
+    assertEquals("integer", valueCount.get("type"));
   }
 
   /**

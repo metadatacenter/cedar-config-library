@@ -188,9 +188,35 @@
                 }
               }
             },
+            "valueSynonyms": {
+              "type": "text",
+              "analyzer": "cedar_search_text",
+              "fields": {
+                "keyword": {
+                  "type": "keyword",
+                  "normalizer": "cedar_search_normalizer",
+                  "ignore_above": 8191
+                }
+              }
+            },
+            "valueCodes": {
+              "type": "keyword",
+              "normalizer": "cedar_search_normalizer",
+              "ignore_above": 8191
+            },
             "valueConcepts": {
               "type": "keyword",
-              "ignore_above": 8191
+              "ignore_above": 8191,
+              "fields": {
+                "normalized": {
+                  "type": "keyword",
+                  "normalizer": "cedar_search_normalizer",
+                  "ignore_above": 8191
+                }
+              }
+            },
+            "valueCount": {
+              "type": "integer"
             }
           }
         }
