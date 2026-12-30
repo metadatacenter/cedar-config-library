@@ -101,9 +101,17 @@ messagingServer:
   validationIntervalMillis: 30000
   properties:
     createDatabaseIfNotExist: "true"
-    serverTimezone: "America/Los_Angeles"
-    useSSL: "false"
-    allowPublicKeyRetrieval: "true"
+    # Connection timezone is profile-controlled (defaults to UTC). Deployments carrying pre-upgrade
+    # rows stored under a legacy local zone set CEDAR_MYSQL_SERVER_TIMEZONE in their profile.
+    serverTimezone: "${CEDAR_MYSQL_SERVER_TIMEZONE:-UTC}"
+    # TLS with server certificate verification is on and public-key retrieval is off by default.
+    # A developer machine using a plaintext or self-signed local MySQL opts out explicitly in its
+    # profile (or supplies a truststore via CEDAR_MYSQL_TRUSTSTORE_*).
+    sslMode: "${CEDAR_MYSQL_SSL_MODE:-VERIFY_CA}"
+    allowPublicKeyRetrieval: "${CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-false}"
+    trustCertificateKeyStoreUrl: "${CEDAR_MYSQL_TRUSTSTORE_URL:-}"
+    trustCertificateKeyStorePassword: "${CEDAR_MYSQL_TRUSTSTORE_PASSWORD:-}"
+    trustCertificateKeyStoreType: "${CEDAR_MYSQL_TRUSTSTORE_TYPE:-}"
     hibernate.dialect: "org.hibernate.dialect.MySQLDialect"
     hibernate.default_catalog: "${CEDAR_MESSAGING_MYSQL_DB}"
     # Startup only checks the schema against the mappings unless CEDAR_MYSQL_SCHEMA_ACTION says
@@ -127,17 +135,21 @@ dbLogging:
   validationIntervalMillis: 30000
   properties:
     createDatabaseIfNotExist: "true"
-    serverTimezone: "America/Los_Angeles"
-    useSSL: "false"
-    allowPublicKeyRetrieval: "true"
+    # Connection timezone is profile-controlled (defaults to UTC). Deployments carrying pre-upgrade
+    # log_request/log_cypher rows stored under a legacy local zone (such as America/Los_Angeles)
+    # set CEDAR_MYSQL_SERVER_TIMEZONE in their deployment profile until those rows are converted.
+    serverTimezone: "${CEDAR_MYSQL_SERVER_TIMEZONE:-UTC}"
+    # TLS with server certificate verification is on and public-key retrieval is off by default.
+    # A developer machine using a plaintext or self-signed local MySQL opts out explicitly in its
+    # profile (or supplies a truststore via CEDAR_MYSQL_TRUSTSTORE_*).
+    sslMode: "${CEDAR_MYSQL_SSL_MODE:-VERIFY_CA}"
+    allowPublicKeyRetrieval: "${CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-false}"
+    trustCertificateKeyStoreUrl: "${CEDAR_MYSQL_TRUSTSTORE_URL:-}"
+    trustCertificateKeyStorePassword: "${CEDAR_MYSQL_TRUSTSTORE_PASSWORD:-}"
+    trustCertificateKeyStoreType: "${CEDAR_MYSQL_TRUSTSTORE_TYPE:-}"
     hibernate.dialect: "org.hibernate.dialect.MySQLDialect"
     hibernate.default_catalog: "${CEDAR_LOG_MYSQL_DB}"
     hibernate.hbm2ddl.auto: "${CEDAR_MYSQL_SCHEMA_ACTION:-validate}"
-    # NOTE: deliberately NOT forcing hibernate.jdbc.time_zone=UTC. The aggregator is self-consistent
-    # under serverTimezone above (reads, writes and range-bounds all pass through the same connection
-    # tz, so instants and rollups are correct). Forcing UTC would make the connection misread the YEARS
-    # of existing LA-stored rows in log_request/log_cypher and *_pre284 (+7/8h, DST-dependent), so it
-    # is a prod landmine. hourUtc physically stores connection-tz wall-clock but is queried consistently.
 
 #Neo4J settings
 neo4j:

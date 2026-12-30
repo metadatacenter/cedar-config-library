@@ -329,6 +329,77 @@ assertNotNull(instance);
   }
 
   @Test
+  public void mysqlConnectionsShipWithVerifiedTlsPublicKeyRetrievalOffAndProfileControlledTimezone() throws Exception {
+    try (var in = new ClasspathConfigurationSourceProvider().open("cedar-main.yml")) {
+      String rawYaml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+      assertFalse(rawYaml.contains("useSSL"), "cedar-main.yml must not hardcode useSSL");
+      assertFalse(rawYaml.contains("allowPublicKeyRetrieval: \"true\""),
+          "cedar-main.yml must not hardcode allowPublicKeyRetrieval=true");
+      assertFalse(rawYaml.contains("serverTimezone: \"America/Los_Angeles\""),
+          "cedar-main.yml must not hardcode serverTimezone=America/Los_Angeles");
+      assertFalse(rawYaml.contains("aggregator is self-consistent"),
+          "cedar-main.yml must not carry the stale aggregator timezone comment");
+    }
+
+    CedarConfig defaults = getCedarConfig();
+    for (HibernateConfig db : new HibernateConfig[]{
+        defaults.getMessagingServerConfig(), defaults.getDBLoggingConfig()}) {
+      Map<String, String> props = db.getProperties();
+      assertEquals("VERIFY_CA", props.get("sslMode"));
+      assertEquals("false", props.get("allowPublicKeyRetrieval"));
+      assertEquals("UTC", props.get("serverTimezone"));
+      assertEquals("", props.get("trustCertificateKeyStoreUrl"));
+      assertEquals("", props.get("trustCertificateKeyStorePassword"));
+      assertEquals("", props.get("trustCertificateKeyStoreType"));
+      assertFalse(props.containsKey("useSSL"));
+    }
+
+    Map<String, String> env = new HashMap<>(CedarEnvironmentSource.getAll());
+    env.put(CedarEnvironmentVariable.CEDAR_MYSQL_SSL_MODE.getName(), "VERIFY_IDENTITY");
+    env.put(CedarEnvironmentVariable.CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL.getName(), "true");
+    env.put(CedarEnvironmentVariable.CEDAR_MYSQL_SERVER_TIMEZONE.getName(), "America/Los_Angeles");
+    env.put(CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_URL.getName(), "file:///etc/cedar/mysql-truststore.p12");
+    env.put(CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_PASSWORD.getName(), "truststore-secret");
+    env.put(CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_TYPE.getName(), "PKCS12");
+    CedarEnvironmentSource.setOverride(env);
+
+    CedarConfig overridden = getCedarConfig();
+    for (HibernateConfig db : new HibernateConfig[]{
+        overridden.getMessagingServerConfig(), overridden.getDBLoggingConfig()}) {
+      Map<String, String> props = db.getProperties();
+      assertEquals("VERIFY_IDENTITY", props.get("sslMode"));
+      assertEquals("true", props.get("allowPublicKeyRetrieval"));
+      assertEquals("America/Los_Angeles", props.get("serverTimezone"));
+      assertEquals("file:///etc/cedar/mysql-truststore.p12", props.get("trustCertificateKeyStoreUrl"));
+      assertEquals("truststore-secret", props.get("trustCertificateKeyStorePassword"));
+      assertEquals("PKCS12", props.get("trustCertificateKeyStoreType"));
+    }
+  }
+
+  @Test
+  public void mysqlPolicyAndLogLevelVariablesReachTheirDeclaredServices() {
+    for (SystemComponent component : new SystemComponent[]{SystemComponent.SERVER_MESSAGING,
+        SystemComponent.SERVER_MONITOR, SystemComponent.SERVER_WORKER}) {
+      var declared = org.metadatacenter.config.environment.CedarConfigEnvironmentDescriptor
+          .getVariableNamesFor(component);
+      assertTrue(declared.contains(CedarEnvironmentVariable.CEDAR_MYSQL_SSL_MODE), component.name());
+      assertTrue(declared.contains(CedarEnvironmentVariable.CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL), component.name());
+      assertTrue(declared.contains(CedarEnvironmentVariable.CEDAR_MYSQL_SERVER_TIMEZONE), component.name());
+      assertTrue(declared.contains(CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_URL), component.name());
+      assertTrue(declared.contains(CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_PASSWORD), component.name());
+      assertTrue(declared.contains(CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_TYPE), component.name());
+    }
+    assertTrue(CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_PASSWORD.isSecure());
+
+    for (SystemComponent component : SystemComponent.values()) {
+      if (component.getServerName() != null) {
+        assertTrue(org.metadatacenter.config.environment.CedarConfigEnvironmentDescriptor
+            .getVariableNamesFor(component).contains(CedarEnvironmentVariable.CEDAR_LOG_LEVEL), component.name());
+      }
+    }
+  }
+
+  @Test
   public void testOpenSearchClientResourceBoundsAreExplicit() {
     OpensearchConfig opensearch = getCedarConfig().getElasticsearchConfig();
 
