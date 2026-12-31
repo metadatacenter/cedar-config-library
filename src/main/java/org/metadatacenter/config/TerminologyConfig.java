@@ -2,6 +2,7 @@ package org.metadatacenter.config;
 
 public class TerminologyConfig {
 
+  @jakarta.validation.Valid
   private BioPortal bioPortal;
   private LocalStoreConfig localStore;
   @jakarta.validation.constraints.NotNull

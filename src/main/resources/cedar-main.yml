@@ -333,6 +333,9 @@ terminology:
     basePath: "${CEDAR_BIOPORTAL_REST_BASE}"
     connectTimeout: 3000
     socketTimeout: 30000
+    # The whole of one integrated search, whose BioPortal calls run in series. The CEDAR editors stop
+    # waiting after 30 seconds, so a longer value leaves the server searching for nobody.
+    searchTimeout: ${CEDAR_HTTP_INTEGRATED_SEARCH_MS:-25000}
   # Local, version-aware SQLite store. Empty = disabled (all terminology served via BioPortal).
   # Enable by pointing catalogPath at an ingested catalog and listing ontologies to serve locally.
   # Snapshot files are located relative to the catalog file's own directory, so deploying is just:

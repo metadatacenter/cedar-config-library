@@ -203,6 +203,22 @@ public class CedarConfigTest {
   }
 
   @Test
+  public void anIntegratedSearchHasALimitThatCanBeChangedButNotRemoved() {
+    Map<String, String> env = new HashMap<>(CedarEnvironmentSource.getAll());
+    env.keySet().removeIf(k -> k.startsWith("CEDAR_HTTP_"));
+    CedarEnvironmentSource.setOverride(env);
+    assertEquals(25000, getCedarConfig().getTerminologyConfig().getBioPortal().getSearchTimeout());
+
+    env.put("CEDAR_HTTP_INTEGRATED_SEARCH_MS", "15000");
+    CedarEnvironmentSource.setOverride(env);
+    assertEquals(15000, getCedarConfig().getTerminologyConfig().getBioPortal().getSearchTimeout());
+
+    env.put("CEDAR_HTTP_INTEGRATED_SEARCH_MS", "0");
+    CedarEnvironmentSource.setOverride(env);
+    assertThrows(CedarConfigurationException.class, this::getCedarConfig);
+  }
+
+  @Test
   public void aHopAndAnAuthorityCarryTheirOwnTimeoutOverride() {
     Map<String, String> env = new HashMap<>(CedarEnvironmentSource.getAll());
     env.keySet().removeIf(k -> k.startsWith("CEDAR_HTTP_"));

@@ -350,6 +350,7 @@ public enum CedarEnvironmentVariable {
   CEDAR_HTTP_EXTERNAL_MAX_TOTAL("CEDAR_HTTP_EXTERNAL_MAX_TOTAL", CedarEnvironmentVariableType.NUMERIC, CedarEnvironmentVariableOptional.YES),
   CEDAR_HTTP_ARTIFACT_RESPONSE_MS("CEDAR_HTTP_ARTIFACT_RESPONSE_MS", CedarEnvironmentVariableType.NUMERIC, CedarEnvironmentVariableOptional.YES),
   CEDAR_HTTP_AUTHORITIES_RESPONSE_MS("CEDAR_HTTP_AUTHORITIES_RESPONSE_MS", CedarEnvironmentVariableType.NUMERIC, CedarEnvironmentVariableOptional.YES),
+  CEDAR_HTTP_INTEGRATED_SEARCH_MS("CEDAR_HTTP_INTEGRATED_SEARCH_MS", CedarEnvironmentVariableType.NUMERIC, CedarEnvironmentVariableOptional.YES),
   CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES("CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES", CedarEnvironmentVariableType.BOOLEAN, CedarEnvironmentVariableOptional.YES),
   CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES("CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES", CedarEnvironmentVariableType.BOOLEAN, CedarEnvironmentVariableOptional.YES),
   CEDAR_VALUE_CONSTRAINTS_COMPOSITION("CEDAR_VALUE_CONSTRAINTS_COMPOSITION", CedarEnvironmentVariableType.BOOLEAN, CedarEnvironmentVariableOptional.YES);
