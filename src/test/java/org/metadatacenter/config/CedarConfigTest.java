@@ -21,13 +21,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.io.TempDir;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CedarConfigTest {
+
+  private static final Pattern BARE_PLACEHOLDER = Pattern.compile("^\\s*\\w+:\\s*\\$\\{(\\w+)");
 
   public static final String CEDAR_ADMIN_USER_PASSWORD = "Password123";
   public static final String CEDAR_ADMIN_USER_API_KEY = "abcd-efgh";
@@ -216,6 +223,36 @@ public class CedarConfigTest {
     env.put("CEDAR_HTTP_INTEGRATED_SEARCH_MS", "0");
     CedarEnvironmentSource.setOverride(env);
     assertThrows(CedarConfigurationException.class, this::getCedarConfig);
+  }
+
+  /** YAML reads a bare 025000 as octal, which is 10752. A quoted placeholder is read as a decimal number. */
+  @Test
+  public void aNumberWithALeadingZeroIsReadAsDecimal() {
+    Map<String, String> env = new HashMap<>(CedarEnvironmentSource.getAll());
+    env.put("CEDAR_HTTP_INTEGRATED_SEARCH_MS", "025000");
+    env.put("CEDAR_RATE_LIMIT_READS_BURST", "010");
+    env.put("CEDAR_RESOURCE_HTTP_PORT", "07007");
+    CedarEnvironmentSource.setOverride(env);
+    CedarConfig config = getCedarConfig();
+
+    assertEquals(25000, config.getTerminologyConfig().getBioPortal().getSearchTimeout());
+    assertEquals(10, config.getRateLimits().getReads().getBurst());
+    assertEquals(7007, config.getServers().getResource().getHttpPort());
+  }
+
+  @Test
+  public void everyNumberTheEnvironmentSuppliesIsQuoted() throws Exception {
+    Set<String> numeric = Arrays.stream(CedarEnvironmentVariable.values())
+        .filter(CedarEnvironmentVariable::isNumeric).map(CedarEnvironmentVariable::getName)
+        .collect(Collectors.toSet());
+    try (var in = new ClasspathConfigurationSourceProvider().open("cedar-main.yml")) {
+      List<String> bare = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()
+          .filter(line -> {
+            Matcher placeholder = BARE_PLACEHOLDER.matcher(line);
+            return placeholder.find() && numeric.contains(placeholder.group(1));
+          }).toList();
+      assertEquals(List.of(), bare, "YAML would read a leading zero in these as octal");
+    }
   }
 
   @Test

@@ -34,9 +34,9 @@ public class BioPortal extends ServerConfig {
   }
 
   /**
-   * How many milliseconds one integrated search may take, over all the BioPortal calls it makes.
+   * How many milliseconds one integrated search or retrieval may take, over all the BioPortal calls it makes.
    *
-   * <p>The other two timeouts apply to each call, and a search makes its calls in series.
+   * <p>The other two timeouts apply to each call, and both routes make their calls in series.
    */
   public int getSearchTimeout() {
     return searchTimeout;
