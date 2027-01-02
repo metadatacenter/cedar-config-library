@@ -33,6 +33,7 @@ class AdvancedSearchMappingTest {
     assertEquals("keyword", properties.at("/versionKey/type").textValue());
     assertEquals("keyword", properties.at("/ancestorFolderIds/type").textValue());
     assertEquals("boolean", properties.at("/isOpenEffective/type").textValue());
+    assertEquals("keyword", properties.at("/computedEverybodyPermission/type").textValue());
     JsonNode info = properties.at("/info/properties");
     for (String field : new String[]{"versionKey", "ancestorFolderIds", "isOpenEffective"}) {
       assertFalse(info.has(field), field + " must stay outside info");

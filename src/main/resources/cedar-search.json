@@ -60,6 +60,9 @@
         "groups": {
           "type": "keyword"
         },
+        "computedEverybodyPermission": {
+          "type": "keyword"
+        },
         "categories": {
           "type": "keyword"
         },
