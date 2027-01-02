@@ -54,11 +54,23 @@
         "users": {
           "type": "keyword"
         },
+        "directUsers": {
+          "type": "keyword"
+        },
         "groups": {
           "type": "keyword"
         },
         "categories": {
           "type": "keyword"
+        },
+        "versionKey": {
+          "type": "keyword"
+        },
+        "ancestorFolderIds": {
+          "type": "keyword"
+        },
+        "isOpenEffective": {
+          "type": "boolean"
         },
         "info": {
           "properties": {
@@ -101,7 +113,19 @@
             "isLatestVersion": {
               "type": "boolean"
             },
+            "isLatestPublishedVersion": {
+              "type": "boolean"
+            },
+            "isLatestDraftVersion": {
+              "type": "boolean"
+            },
             "isOpen": {
+              "type": "boolean"
+            },
+            "everybodyPermission": {
+              "type": "keyword"
+            },
+            "isUserHome": {
               "type": "boolean"
             },
             "schema:name": {
@@ -121,7 +145,24 @@
             },
             "schema:description": {
               "type": "keyword",
-              "ignore_above": 8191
+              "ignore_above": 8191,
+              "fields": {
+                "raw": {
+                  "type": "text",
+                  "analyzer": "cedar_search_text"
+                }
+              }
+            },
+            "schema:identifier": {
+              "type": "keyword",
+              "normalizer": "cedar_search_normalizer",
+              "ignore_above": 8191,
+              "fields": {
+                "raw": {
+                  "type": "text",
+                  "analyzer": "cedar_search_text"
+                }
+              }
             },
             "parentFolderId": {
               "type": "keyword"
@@ -217,6 +258,20 @@
             },
             "valueCount": {
               "type": "integer"
+            },
+            "termSources": {
+              "type": "keyword",
+              "normalizer": "cedar_search_normalizer"
+            },
+            "sourceSystems": {
+              "type": "keyword",
+              "normalizer": "cedar_search_normalizer"
+            },
+            "ruleKinds": {
+              "type": "keyword"
+            },
+            "answersExpanded": {
+              "type": "boolean"
             }
           }
         }

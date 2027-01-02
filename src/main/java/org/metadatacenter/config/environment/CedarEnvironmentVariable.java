@@ -60,6 +60,23 @@ public enum CedarEnvironmentVariable {
   // because they build their schemas from empty databases.
   CEDAR_MYSQL_SCHEMA_ACTION("CEDAR_MYSQL_SCHEMA_ACTION", CedarEnvironmentVariableOptional.YES),
 
+  // MySQL TLS, public-key retrieval, optional truststore, and connection timezone settings shared
+  // by the messaging and log datasources. All optional: cedar-main.yml defaults to VERIFY_CA,
+  // allowPublicKeyRetrieval=false, and UTC so non-development deployments verify server certificates
+  // without extra configuration, while development or legacy-timezone profiles can override them.
+  CEDAR_MYSQL_SSL_MODE("CEDAR_MYSQL_SSL_MODE", CedarEnvironmentVariableOptional.YES),
+  CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL("CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL",
+      CedarEnvironmentVariableType.BOOLEAN, CedarEnvironmentVariableOptional.YES),
+  CEDAR_MYSQL_SERVER_TIMEZONE("CEDAR_MYSQL_SERVER_TIMEZONE", CedarEnvironmentVariableOptional.YES),
+  CEDAR_MYSQL_TRUSTSTORE_URL("CEDAR_MYSQL_TRUSTSTORE_URL", CedarEnvironmentVariableOptional.YES),
+  CEDAR_MYSQL_TRUSTSTORE_PASSWORD("CEDAR_MYSQL_TRUSTSTORE_PASSWORD", CedarEnvironmentVariableSecure.YES,
+      CedarEnvironmentVariableType.STRING, CedarEnvironmentVariableOptional.YES),
+  CEDAR_MYSQL_TRUSTSTORE_TYPE("CEDAR_MYSQL_TRUSTSTORE_TYPE", CedarEnvironmentVariableOptional.YES),
+
+  // Package log level override for org.metadatacenter in each microservice's Dropwizard config.yml.
+  // Optional: each shipped config.yml defaults to INFO via ${CEDAR_LOG_LEVEL:-INFO}.
+  CEDAR_LOG_LEVEL("CEDAR_LOG_LEVEL", CedarEnvironmentVariableOptional.YES),
+
   // The log aggregation jobs in the worker: LiveAggregatorJob, HistoricalBackfillJob, LogPruneJob.
   // Every one is optional and carries a default in the job that reads it, which is why they were read
   // with System.getenv straight past this model — declaring a variable makes it mandatory, and a batch
@@ -333,6 +350,7 @@ public enum CedarEnvironmentVariable {
   CEDAR_HTTP_EXTERNAL_MAX_TOTAL("CEDAR_HTTP_EXTERNAL_MAX_TOTAL", CedarEnvironmentVariableType.NUMERIC, CedarEnvironmentVariableOptional.YES),
   CEDAR_HTTP_ARTIFACT_RESPONSE_MS("CEDAR_HTTP_ARTIFACT_RESPONSE_MS", CedarEnvironmentVariableType.NUMERIC, CedarEnvironmentVariableOptional.YES),
   CEDAR_HTTP_AUTHORITIES_RESPONSE_MS("CEDAR_HTTP_AUTHORITIES_RESPONSE_MS", CedarEnvironmentVariableType.NUMERIC, CedarEnvironmentVariableOptional.YES),
+  CEDAR_HTTP_INTEGRATED_SEARCH_MS("CEDAR_HTTP_INTEGRATED_SEARCH_MS", CedarEnvironmentVariableType.NUMERIC, CedarEnvironmentVariableOptional.YES),
   CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES("CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES", CedarEnvironmentVariableType.BOOLEAN, CedarEnvironmentVariableOptional.YES),
   CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES("CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES", CedarEnvironmentVariableType.BOOLEAN, CedarEnvironmentVariableOptional.YES),
   CEDAR_VALUE_CONSTRAINTS_COMPOSITION("CEDAR_VALUE_CONSTRAINTS_COMPOSITION", CedarEnvironmentVariableType.BOOLEAN, CedarEnvironmentVariableOptional.YES);

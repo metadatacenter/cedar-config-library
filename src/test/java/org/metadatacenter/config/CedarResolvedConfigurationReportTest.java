@@ -83,4 +83,22 @@ class CedarResolvedConfigurationReportTest {
     assertEquals("${CEDAR_MONGO_APP_USER_PASSWORD}",
         report.at("/artifactServer/mongoConnection/password").asText());
   }
+
+  @Test
+  void mysqlTruststorePasswordIsMaskedWhenConfiguredAndBlankWhenUnset() throws Exception {
+    JsonNode unsetReport = CedarResolvedConfigurationReport.readMasked(environment());
+    assertEquals("", unsetReport.at("/messagingServer/properties/trustCertificateKeyStorePassword").asText());
+    assertEquals("VERIFY_CA", unsetReport.at("/messagingServer/properties/sslMode").asText());
+    assertEquals("false", unsetReport.at("/messagingServer/properties/allowPublicKeyRetrieval").asText());
+    assertEquals("UTC", unsetReport.at("/messagingServer/properties/serverTimezone").asText());
+
+    Map<String, String> withTruststore = environment();
+    withTruststore.put("CEDAR_MYSQL_TRUSTSTORE_PASSWORD", "mysql-trust-secret-99");
+    JsonNode maskedReport = CedarResolvedConfigurationReport.readMasked(withTruststore);
+    assertEquals("my*****************99",
+        maskedReport.at("/messagingServer/properties/trustCertificateKeyStorePassword").asText());
+    assertEquals("my*****************99",
+        maskedReport.at("/dbLogging/properties/trustCertificateKeyStorePassword").asText());
+    assertFalse(maskedReport.toString().contains("mysql-trust-secret-99"), maskedReport.toString());
+  }
 }

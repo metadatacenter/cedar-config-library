@@ -2,25 +2,25 @@
 rateLimits:
   mode: "${CEDAR_RATE_LIMIT_MODE:-observe}"
   redisKeyPrefix: "${CEDAR_RATE_LIMIT_REDIS_PREFIX:-CEDAR-RATE-LIMIT}"
-  redisTimeoutMillis: ${CEDAR_RATE_LIMIT_REDIS_TIMEOUT_MS:-100}
+  redisTimeoutMillis: "${CEDAR_RATE_LIMIT_REDIS_TIMEOUT_MS:-100}"
   total:
-    requestsPerMinute: ${CEDAR_RATE_LIMIT_TOTAL_PER_MINUTE:-720}
-    burst: ${CEDAR_RATE_LIMIT_TOTAL_BURST:-40}
+    requestsPerMinute: "${CEDAR_RATE_LIMIT_TOTAL_PER_MINUTE:-720}"
+    burst: "${CEDAR_RATE_LIMIT_TOTAL_BURST:-40}"
     failureMode: "${CEDAR_RATE_LIMIT_TOTAL_FAILURE_MODE:-open}"
   reads:
-    requestsPerMinute: ${CEDAR_RATE_LIMIT_READS_PER_MINUTE:-600}
-    burst: ${CEDAR_RATE_LIMIT_READS_BURST:-30}
+    requestsPerMinute: "${CEDAR_RATE_LIMIT_READS_PER_MINUTE:-600}"
+    burst: "${CEDAR_RATE_LIMIT_READS_BURST:-30}"
     failureMode: "${CEDAR_RATE_LIMIT_READS_FAILURE_MODE:-open}"
   writes:
-    requestsPerMinute: ${CEDAR_RATE_LIMIT_WRITES_PER_MINUTE:-120}
-    burst: ${CEDAR_RATE_LIMIT_WRITES_BURST:-10}
+    requestsPerMinute: "${CEDAR_RATE_LIMIT_WRITES_PER_MINUTE:-120}"
+    burst: "${CEDAR_RATE_LIMIT_WRITES_BURST:-10}"
     failureMode: "${CEDAR_RATE_LIMIT_WRITES_FAILURE_MODE:-closed}"
   # One allowance per credential the deployment holds, shared by every caller of the routes that ask for
   # none. BioPortal answers 429 past 15 requests a second on one key, which these values match.
   anonymous:
     mode: "${CEDAR_RATE_LIMIT_ANONYMOUS_MODE:-observe}"
-    requestsPerMinute: ${CEDAR_RATE_LIMIT_ANONYMOUS_PER_MINUTE:-900}
-    burst: ${CEDAR_RATE_LIMIT_ANONYMOUS_BURST:-15}
+    requestsPerMinute: "${CEDAR_RATE_LIMIT_ANONYMOUS_PER_MINUTE:-900}"
+    burst: "${CEDAR_RATE_LIMIT_ANONYMOUS_BURST:-15}"
     failureMode: "${CEDAR_RATE_LIMIT_ANONYMOUS_FAILURE_MODE:-open}"
 
 host: "${CEDAR_HOST}"
@@ -101,9 +101,17 @@ messagingServer:
   validationIntervalMillis: 30000
   properties:
     createDatabaseIfNotExist: "true"
-    serverTimezone: "America/Los_Angeles"
-    useSSL: "false"
-    allowPublicKeyRetrieval: "true"
+    # Connection timezone is profile-controlled (defaults to UTC). Deployments carrying pre-upgrade
+    # rows stored under a legacy local zone set CEDAR_MYSQL_SERVER_TIMEZONE in their profile.
+    serverTimezone: "${CEDAR_MYSQL_SERVER_TIMEZONE:-UTC}"
+    # TLS with server certificate verification is on and public-key retrieval is off by default.
+    # A developer machine using a plaintext or self-signed local MySQL opts out explicitly in its
+    # profile (or supplies a truststore via CEDAR_MYSQL_TRUSTSTORE_*).
+    sslMode: "${CEDAR_MYSQL_SSL_MODE:-VERIFY_CA}"
+    allowPublicKeyRetrieval: "${CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-false}"
+    trustCertificateKeyStoreUrl: "${CEDAR_MYSQL_TRUSTSTORE_URL:-}"
+    trustCertificateKeyStorePassword: "${CEDAR_MYSQL_TRUSTSTORE_PASSWORD:-}"
+    trustCertificateKeyStoreType: "${CEDAR_MYSQL_TRUSTSTORE_TYPE:-}"
     hibernate.dialect: "org.hibernate.dialect.MySQLDialect"
     hibernate.default_catalog: "${CEDAR_MESSAGING_MYSQL_DB}"
     # Startup only checks the schema against the mappings unless CEDAR_MYSQL_SCHEMA_ACTION says
@@ -127,17 +135,21 @@ dbLogging:
   validationIntervalMillis: 30000
   properties:
     createDatabaseIfNotExist: "true"
-    serverTimezone: "America/Los_Angeles"
-    useSSL: "false"
-    allowPublicKeyRetrieval: "true"
+    # Connection timezone is profile-controlled (defaults to UTC). Deployments carrying pre-upgrade
+    # log_request/log_cypher rows stored under a legacy local zone (such as America/Los_Angeles)
+    # set CEDAR_MYSQL_SERVER_TIMEZONE in their deployment profile until those rows are converted.
+    serverTimezone: "${CEDAR_MYSQL_SERVER_TIMEZONE:-UTC}"
+    # TLS with server certificate verification is on and public-key retrieval is off by default.
+    # A developer machine using a plaintext or self-signed local MySQL opts out explicitly in its
+    # profile (or supplies a truststore via CEDAR_MYSQL_TRUSTSTORE_*).
+    sslMode: "${CEDAR_MYSQL_SSL_MODE:-VERIFY_CA}"
+    allowPublicKeyRetrieval: "${CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-false}"
+    trustCertificateKeyStoreUrl: "${CEDAR_MYSQL_TRUSTSTORE_URL:-}"
+    trustCertificateKeyStorePassword: "${CEDAR_MYSQL_TRUSTSTORE_PASSWORD:-}"
+    trustCertificateKeyStoreType: "${CEDAR_MYSQL_TRUSTSTORE_TYPE:-}"
     hibernate.dialect: "org.hibernate.dialect.MySQLDialect"
     hibernate.default_catalog: "${CEDAR_LOG_MYSQL_DB}"
     hibernate.hbm2ddl.auto: "${CEDAR_MYSQL_SCHEMA_ACTION:-validate}"
-    # NOTE: deliberately NOT forcing hibernate.jdbc.time_zone=UTC. The aggregator is self-consistent
-    # under serverTimezone above (reads, writes and range-bounds all pass through the same connection
-    # tz, so instants and rollups are correct). Forcing UTC would make the connection misread the YEARS
-    # of existing LA-stored rows in log_request/log_cypher and *_pre284 (+7/8h, DST-dependent), so it
-    # is a prod landmine. hourUtc physically stores connection-tz wall-clock but is queried consistently.
 
 #Neo4J settings
 neo4j:
@@ -238,7 +250,7 @@ servers:
     # (SemanticValueVerification.WRITE_LIMIT in the artifact server). Below it, a save can be
     # reported as failed and still be stored.
     timeouts:
-      responseMillis: ${CEDAR_HTTP_ARTIFACT_RESPONSE_MS:-15000}
+      responseMillis: "${CEDAR_HTTP_ARTIFACT_RESPONSE_MS:-15000}"
   terminology:
     httpPort: "${CEDAR_TERMINOLOGY_HTTP_PORT}"
     adminPort: "${CEDAR_TERMINOLOGY_ADMIN_PORT}"
@@ -321,6 +333,9 @@ terminology:
     basePath: "${CEDAR_BIOPORTAL_REST_BASE}"
     connectTimeout: 3000
     socketTimeout: 30000
+    # The whole of one integrated search or retrieval, whose BioPortal calls run in series. The CEDAR
+    # editors stop waiting after 30 seconds, so a longer value leaves the server searching for nobody.
+    searchTimeout: "${CEDAR_HTTP_INTEGRATED_SEARCH_MS:-25000}"
   # Local, version-aware SQLite store. Empty = disabled (all terminology served via BioPortal).
   # Enable by pointing catalogPath at an ingested catalog and listing ontologies to serve locally.
   # Snapshot files are located relative to the catalog file's own directory, so deploying is just:
@@ -418,27 +433,27 @@ trustedFolders:
 
 http:
   interactive:
-    connectMillis: ${CEDAR_HTTP_INTERACTIVE_CONNECT_MS:-1000}
-    leaseMillis: ${CEDAR_HTTP_INTERACTIVE_LEASE_MS:-1000}
-    responseMillis: ${CEDAR_HTTP_INTERACTIVE_RESPONSE_MS:-20000}
-    maxConnectionsPerRoute: ${CEDAR_HTTP_INTERACTIVE_MAX_PER_ROUTE:-100}
-    maxConnectionsTotal: ${CEDAR_HTTP_INTERACTIVE_MAX_TOTAL:-200}
+    connectMillis: "${CEDAR_HTTP_INTERACTIVE_CONNECT_MS:-1000}"
+    leaseMillis: "${CEDAR_HTTP_INTERACTIVE_LEASE_MS:-1000}"
+    responseMillis: "${CEDAR_HTTP_INTERACTIVE_RESPONSE_MS:-20000}"
+    maxConnectionsPerRoute: "${CEDAR_HTTP_INTERACTIVE_MAX_PER_ROUTE:-100}"
+    maxConnectionsTotal: "${CEDAR_HTTP_INTERACTIVE_MAX_TOTAL:-200}"
   batch:
-    connectMillis: ${CEDAR_HTTP_BATCH_CONNECT_MS:-3000}
-    leaseMillis: ${CEDAR_HTTP_BATCH_LEASE_MS:-5000}
-    responseMillis: ${CEDAR_HTTP_BATCH_RESPONSE_MS:-120000}
-    maxConnectionsPerRoute: ${CEDAR_HTTP_BATCH_MAX_PER_ROUTE:-10}
-    maxConnectionsTotal: ${CEDAR_HTTP_BATCH_MAX_TOTAL:-20}
+    connectMillis: "${CEDAR_HTTP_BATCH_CONNECT_MS:-3000}"
+    leaseMillis: "${CEDAR_HTTP_BATCH_LEASE_MS:-5000}"
+    responseMillis: "${CEDAR_HTTP_BATCH_RESPONSE_MS:-120000}"
+    maxConnectionsPerRoute: "${CEDAR_HTTP_BATCH_MAX_PER_ROUTE:-10}"
+    maxConnectionsTotal: "${CEDAR_HTTP_BATCH_MAX_TOTAL:-20}"
   external:
-    connectMillis: ${CEDAR_HTTP_EXTERNAL_CONNECT_MS:-5000}
-    leaseMillis: ${CEDAR_HTTP_EXTERNAL_LEASE_MS:-2000}
-    responseMillis: ${CEDAR_HTTP_EXTERNAL_RESPONSE_MS:-20000}
-    maxConnectionsPerRoute: ${CEDAR_HTTP_EXTERNAL_MAX_PER_ROUTE:-20}
-    maxConnectionsTotal: ${CEDAR_HTTP_EXTERNAL_MAX_TOTAL:-40}
+    connectMillis: "${CEDAR_HTTP_EXTERNAL_CONNECT_MS:-5000}"
+    leaseMillis: "${CEDAR_HTTP_EXTERNAL_LEASE_MS:-2000}"
+    responseMillis: "${CEDAR_HTTP_EXTERNAL_RESPONSE_MS:-20000}"
+    maxConnectionsPerRoute: "${CEDAR_HTTP_EXTERNAL_MAX_PER_ROUTE:-20}"
+    maxConnectionsTotal: "${CEDAR_HTTP_EXTERNAL_MAX_TOTAL:-40}"
 
 externalAuthorities:
   timeouts:
-    responseMillis: ${CEDAR_HTTP_AUTHORITIES_RESPONSE_MS:-20000}
+    responseMillis: "${CEDAR_HTTP_AUTHORITIES_RESPONSE_MS:-20000}"
   ror:
     apiPrefix: "${CEDAR_ROR_API_PREFIX}"
   orcid:

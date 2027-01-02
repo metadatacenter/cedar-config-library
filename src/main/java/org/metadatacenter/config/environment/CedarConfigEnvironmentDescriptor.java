@@ -197,10 +197,21 @@ public class CedarConfigEnvironmentDescriptor {
     cedarLoggingMysqlPassword.add(SystemComponent.SERVER_WORKER);
     cedarLoggingMysqlPassword.add(SystemComponent.SERVER_MONITOR);
 
-    Set<SystemComponent> cedarMysqlSchemaAction = componentsOf(CedarEnvironmentVariable.CEDAR_MYSQL_SCHEMA_ACTION);
-    cedarMysqlSchemaAction.add(SystemComponent.SERVER_MESSAGING);
-    cedarMysqlSchemaAction.add(SystemComponent.SERVER_WORKER);
-    cedarMysqlSchemaAction.add(SystemComponent.SERVER_MONITOR);
+    for (CedarEnvironmentVariable mysqlPolicyVariable : new CedarEnvironmentVariable[]{
+        CedarEnvironmentVariable.CEDAR_MYSQL_SCHEMA_ACTION,
+        CedarEnvironmentVariable.CEDAR_MYSQL_SSL_MODE,
+        CedarEnvironmentVariable.CEDAR_MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL,
+        CedarEnvironmentVariable.CEDAR_MYSQL_SERVER_TIMEZONE,
+        CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_URL,
+        CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_PASSWORD,
+        CedarEnvironmentVariable.CEDAR_MYSQL_TRUSTSTORE_TYPE}) {
+      Set<SystemComponent> mysqlComponents = componentsOf(mysqlPolicyVariable);
+      mysqlComponents.add(SystemComponent.SERVER_MESSAGING);
+      mysqlComponents.add(SystemComponent.SERVER_WORKER);
+      mysqlComponents.add(SystemComponent.SERVER_MONITOR);
+    }
+
+    componentsOf(CedarEnvironmentVariable.CEDAR_LOG_LEVEL).addAll(allMicroservices);
 
     Set<SystemComponent> dataCiteRepositoryId = componentsOf(CedarEnvironmentVariable.CEDAR_DATACITE_REPOSITORY_ID);
     dataCiteRepositoryId.add(SystemComponent.SERVER_BRIDGE);
