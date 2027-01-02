@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/metadatacenter/cedar-config-library/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/metadatacenter/cedar-config-library/actions/workflows/ci.yml)
 
+Shared configuration loader, environment variable definitions, and runtime policy models for CEDAR Java services.
+
 ## Terminology refresh policy
 
 `CedarConfig.getTerminologyPolicy()` loads [cedar-terminology.yml](src/main/resources/cedar-terminology.yml)
@@ -43,5 +45,19 @@ The native launcher passes a sibling `cedar-terminology.yml` next to the configu
 to the terminology server when present. An explicit policy path takes precedence.
 `ingestion.enabled` additionally requires a trusted worker classpath file. It enables isolated
 staging. Only an exact per-source ID in `ingestion.approvals` can publish a validated candidate
-on startup. See the [terminology runbook](../cedar-development/ops/TERMINOLOGY-RUNBOOK.md#server-managed-release-checks)
+on startup. See the [terminology runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/TERMINOLOGY-RUNBOOK.md#server-managed-release-checks)
 for the two opt-ins, release checks and local lifecycle test.
+
+## Development
+
+Requires Java 21. From a configured CEDAR workspace, build with `cedarcli build libraries` (or
+`cedarcli build java`), or run `./mvnw verify` directly after installing `cedar-parent`.
+
+Setup, build, test, and dependency instructions are maintained in the
+[CEDAR backend runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/BACKEND-RUNBOOK.md).
+
+## Questions
+
+If you have questions about this repository, please subscribe to the [CEDAR Developer Support
+mailing list](https://mailman.stanford.edu/mailman/listinfo/cedar-developers).
+After subscribing, send messages to cedar-developers at lists.stanford.edu.
